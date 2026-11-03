@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danna Magali • Cumple Nº 5 | Bajo el Mar</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font & SF-style typography setup -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            200: '#BAE6FD',
+                            300: '#7DD3FC',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                            900: '#0C4A6E',
+                        },
+                        pearl: '#F8FAFC',
+                        coral: {
+                            soft: '#FDA4AF',
+                            light: '#FFE4E6',
+                            DEFAULT: '#FB7185',
+                        },
+                        seafoam: '#A7F3D0',
+                    },
+                    boxShadow: {
+                        'apple-glass': '0 20px 40px -15px rgba(14, 165, 233, 0.12), 0 0 1px 1px rgba(255, 255, 255, 0.7) inset',
+                        'apple-glow': '0 0 35px -5px rgba(56, 189, 248, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Apple-grade glassmorphism backdrop */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+        }
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+        /* Custom animated gradient glow */
+        .ocean-mesh {
+            background: radial-gradient(circle at 15% 20%, rgba(224, 242, 254, 0.85) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 30%, rgba(254, 226, 226, 0.5) 0%, transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(204, 251, 241, 0.6) 0%, transparent 50%),
+                        linear-gradient(180deg, #F0F9FF 0%, #F8FAFC 100%);
+        }
+        /* Floating bubble animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(4deg); }
+        }
+        @keyframes gentleSway {
+            0%, 100% { transform: translateX(0) rotate(-1deg); }
+            50% { transform: translateX(8px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+        .animate-sway {
+            animation: gentleSway 7s ease-in-out infinite;
+        }
+        /* Bubble canvas behind */
+        #bubble-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        /* Text gradient clip */
+        .text-gradient-sea {
+            background: linear-gradient(135deg, #0284C7 0%, #0369A1 50%, #4338CA 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-gradient-mermaid {
+            background: linear-gradient(135deg, #0284C7 0%, #E11D48 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="ocean-mesh min-h-screen text-slate-800 antialiased relative selection:bg-ocean-200 selection:text-ocean-900 font-sans pb-16">
+
+    <!-- Interactive Interactive Bubbles Canvas Background -->
+    <canvas id="bubble-canvas"></canvas>
+
+    <!-- Top Floating Status Bar / Sound toggle -->
+    <header class="sticky top-4 z-40 max-w-xl mx-auto px-4">
+        <nav class="glass-pill rounded-full py-2.5 px-5 flex items-center justify-between shadow-sm transition-all duration-300">
+            <div class="flex items-center space-x-2">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-semibold tracking-wide uppercase text-slate-600">Invitación Oficial</span>
+            </div>
+            <div class="flex items-center space-x-3 text-xs text-slate-500 font-medium">
+                <button id="sound-btn" onclick="toggleSound()" class="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/70 hover:bg-white text-slate-700 transition-colors shadow-sm">
+                    <svg id="sound-icon-on" class="w-3.5 h-3.5 text-ocean-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    <svg id="sound-icon-off" class="w-3.5 h-3.5 text-slate-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+                    <span id="sound-text">Pop Sound</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="relative z-10 max-w-xl mx-auto px-4 pt-6 space-y-8">
+
+        <!-- Hero Section: Apple Minimalist Aesthetic -->
+        <section class="text-center pt-8 pb-4">
+            <!-- Ocean Motif Tag -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-ocean-100 shadow-sm text-xs font-medium text-ocean-700 mb-6">
+                <!-- Mini Sea Star Icon -->
+                <svg class="w-4 h-4 text-coral" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2l2.9 6.8 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.4l7.1-.6L12 2z"/>
+                </svg>
+                <span>Aventura en el fondo del mar</span>
+            </div>
+
+            <!-- Big Name with Apple clean typography -->
+            <h1 class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 mb-2">
+                Danna <span class="text-gradient-sea">Magali</span>
+            </h1>
+
+            <p class="font-serif italic text-2xl sm:text-3xl text-coral mb-4">
+                ¡Cumple Nº 5!
+            </p>
+
+            <p class="max-w-md mx-auto text-sm sm:text-base text-slate-500 leading-relaxed font-normal px-2">
+                Bajo las olas cristalinas y entre mágicas burbujas, te invito a sumergirte en una tarde inolvidable llena de diversión, risas y sorpresas.
+            </p>
+
+            <!-- Princess Main Feature Spotlight (Hero Card) -->
+            <div class="relative max-w-sm mx-auto my-6 px-2">
+                <!-- Ambient Glow Ring -->
+                <div class="absolute -inset-3 bg-gradient-to-r from-ocean-300 via-pink-200 to-teal-200 rounded-[2.5rem] blur-xl opacity-60 animate-pulse pointer-events-none"></div>
+
+                <!-- Main Glass Card for Image -->
+                <div class="relative glass-panel rounded-[2rem] p-3 shadow-apple-glass border border-white/80 transition-all duration-500 hover:shadow-apple-glow group">
+                    <div class="relative w-full aspect-[4/5] sm:aspect-square rounded-[1.6rem] overflow-hidden bg-gradient-to-b from-ocean-50 to-white flex items-center justify-center">
+                        
+                        <!-- Main Princess Image -->
+                        <img 
+                            id="princess-avatar"
+                            src="https://i.ibb.co/k2L5zFG0/image.png" 
+                            alt="Princesa Sirenita Danna Magali"
+                            class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+                            loading="eager"
+                            onerror="
+                                if (!this.dataset.triedFallback1) {
+                                    this.dataset.triedFallback1 = true;
+                                    this.src = 'https://i.ibb.co/k2L5zFG0/image.jpg';
+                                } else {
+                                    this.style.display = 'none';
+                                    document.getElementById('avatar-vector-fallback').classList.remove('hidden');
+                                }
+                            "
+                        />
+
+                        <!-- Fallback Vector Mermaid in case of network restriction -->
+                        <div id="avatar-vector-fallback" class="hidden w-full h-full flex items-center justify-center relative z-10">
+                            <svg class="w-32 h-32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M43 23L50 14L57 23L53 25L50 22L47 25Z" fill="#FBBF24" stroke="#F59E0B" stroke-width="1.5"/>
+                                <circle cx="50" cy="18" r="1.5" fill="#EF4444"/>
+                                <path d="M30 40C26 52 32 64 36 67C37 62 38 52 38 46" fill="#F43F5E"/>
+                                <path d="M70 40C74 52 68 64 64 67C63 62 62 52 62 46" fill="#F43F5E"/>
+                                <path d="M44 59C44 68 47 75 52 81C53 82 55 83 55 85C53 88 43 91 39 94C47 93 54 90 56 86C58 90 65 93 73 94C69 91 59 88 57 85C57 83 59 82 60 81C65 75 68 68 68 59" fill="#0D9488"/>
+                                <ellipse cx="45" cy="54" rx="4" ry="3" fill="#A855F7"/>
+                                <ellipse cx="55" cy="54" rx="4" ry="3" fill="#A855F7"/>
+                                <circle cx="50" cy="36" r="14" fill="#FFE4D6"/>
+                                <circle cx="42" cy="40" r="2.5" fill="#FDA4AF"/>
+                                <circle cx="58" cy="40" r="2.5" fill="#FDA4AF"/>
+                                <path d="M41 36C42.5 38 45.5 38 47 36" stroke="#475569" stroke-width="1.8"/>
+                                <path d="M53 36C54.5 38 57.5 38 59 36" stroke="#475569" stroke-width="1.8"/>
+                                <path d="M48 42C49.2 43.5 50.8 43.5 52 42" stroke="#E11D48" stroke-width="1.5"/>
+                                <path d="M36 34C38 24 62 24 64 34C60 30 54 30 50 32C46 30 40 30 36 34Z" fill="#FB7185"/>
+                            </svg>
+                        </div>
+
+                        <!-- Top Floating Crown Badge -->
+                        <div class="absolute top-3 right-3 z-20 bg-white/80 backdrop-blur-md px-3 py-1 rounded-full shadow-sm border border-white/70 flex items-center gap-1.5 text-xs font-semibold text-ocean-900">
+                            <span>👑</span>
+                            <span>Princesa Danna</span>
+                        </div>
+
+                        <!-- Bottom Vignette with Age Ribbon -->
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-900/60 via-slate-900/20 to-transparent p-4 z-20 flex justify-between items-end text-white">
+                            <div>
+                                <span class="text-[11px] font-medium uppercase tracking-wider text-teal-200">Mis 5 Años</span>
+                                <h3 class="text-base font-bold leading-tight">Danna Magali</h3>
+                            </div>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/30 text-white">
+                                🧜‍♀️ Sirenita
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Accent Side Icons -->
+                <div class="absolute -top-4 -left-3 animate-float w-10 h-10 rounded-2xl bg-white/85 shadow-md flex items-center justify-center text-teal-500 border border-white/60">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M19 12c-4-4-10-4-14 0 4 4 10 4 14 0z"/>
+                        <path d="M5 12L2 9v6l3-3z"/>
+                        <circle cx="15" cy="11" r="1" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="absolute -bottom-3 -right-2 animate-float w-10 h-10 rounded-2xl bg-white/85 shadow-md flex items-center justify-center text-rose-400 border border-white/60" style="animation-delay: 2s;">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l2.9 6.8 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.4l7.1-.6L12 2z"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Countdown Card: Precision Apple Style -->
+        <section class="glass-panel rounded-3xl p-6 shadow-apple-glass text-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-ocean-600 block mb-3">La aventura comienza en</span>
+            <div class="grid grid-cols-4 gap-3 max-w-sm mx-auto" id="countdown-grid">
+                <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-white/60">
+                    <span id="cd-days" class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono block">--</span>
+                    <span class="text-[10px] font-medium uppercase text-slate-400">Días</span>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-white/60">
+                    <span id="cd-hours" class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono block">--</span>
+                    <span class="text-[10px] font-medium uppercase text-slate-400">Horas</span>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-white/60">
+                    <span id="cd-mins" class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono block">--</span>
+                    <span class="text-[10px] font-medium uppercase text-slate-400">Min</span>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-white/60">
+                    <span id="cd-secs" class="text-2xl sm:text-3xl font-extrabold text-ocean-600 font-mono block">--</span>
+                    <span class="text-[10px] font-medium uppercase text-slate-400">Seg</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Event Details Cards (Apple Widget Style) -->
+        <section class="space-y-4">
+            <!-- Date & Time -->
+            <div class="glass-panel rounded-3xl p-6 shadow-apple-glass flex items-start gap-4 transition hover:bg-white/80">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-ocean-500 to-cyan-400 text-white flex-shrink-0 flex items-center justify-center shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <span class="text-xs font-semibold text-ocean-600 uppercase tracking-wider block">¿Cuándo?</span>
+                    <h2 class="text-lg font-bold text-slate-900 mt-0.5">Sábado, 15 de Noviembre</h2>
+                    <p class="text-sm text-slate-500 font-medium">16:00 Horas (Puntual)</p>
+
+                    <button onclick="downloadCalendarInvite()" class="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-ocean-700 bg-ocean-50 border border-ocean-200/80 hover:bg-ocean-100 transition shadow-sm active:scale-95">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Agendar en Google / Apple Calendar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Location Details -->
+            <div class="glass-panel rounded-3xl p-6 shadow-apple-glass flex flex-col gap-4 transition hover:bg-white/80">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-400 to-coral text-white flex-shrink-0 flex items-center justify-center shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-xs font-semibold text-rose-500 uppercase tracking-wider block">¿Dónde?</span>
+                        <h2 class="text-lg font-bold text-slate-900 mt-0.5">Quinta de mis abuelos</h2>
+                        <p class="text-sm text-slate-600 font-medium">Km 9 Acaray</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Ciudad del Este, Paraguay</p>
+                    </div>
+                </div>
+
+                <!-- Google Maps Actions -->
+                <div class="pt-2 border-t border-slate-100/80 flex flex-col sm:flex-row gap-2">
+                    <a href="https://maps.app.goo.gl/bTTSYpXhdbFuQuJC6?g_st=iw" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition active:scale-95 shadow-sm">
+                        <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+                        </svg>
+                        Abrir ubicación en Google Maps
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Under-the-Sea Little Info Grid -->
+        <section class="grid grid-cols-2 gap-3 text-center">
+            <div class="glass-panel p-4 rounded-2xl">
+                <div class="text-xl mb-1">🪸</div>
+                <h4 class="text-xs font-bold text-slate-800">Dress Code</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Cómodo y fresco con toques pastel o acuáticos</p>
+            </div>
+            <div class="glass-panel p-4 rounded-2xl">
+                <div class="text-xl mb-1">🧜‍♀️</div>
+                <h4 class="text-xs font-bold text-slate-800">Mucha Diversión</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Juegos, sorpresas, merienda mágica y pileta</p>
+            </div>
+        </section>
+
+        <!-- RSVP Confirmation Form with WhatsApp Engine -->
+        <section id="rsvp-section" class="glass-panel rounded-3xl p-6 sm:p-8 shadow-apple-glass">
+            <div class="text-center mb-6">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200/60 mb-2">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 14.5a1 1 0 11-2 0 1 1 0 012 0zm0-3.5a1 1 0 01-2 0V7a1 1 0 112 0v6z"/></svg>
+                    Confirmación de Asistencia
+                </span>
+                <h3 class="text-xl font-bold text-slate-900">¿Nos acompañas en este día mágico?</h3>
+                <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                    Por favor confirma tu presencia para preparar la mejor recepción submarina para ti.
+                </p>
+            </div>
+
+            <form id="rsvp-form" onsubmit="handleRSVP(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nombre y Apellido</label>
+                    <input type="text" id="guest-name" required placeholder="Ej: Familia González" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/50 transition">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">¿Asistirás?</label>
+                        <select id="guest-attending" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/50 transition">
+                            <option value="si">¡Sí, ahí estaré! ✨</option>
+                            <option value="no">No podré asistir 😢</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Invitados</label>
+                        <select id="guest-count" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/50 transition">
+                            <option value="1">1 persona</option>
+                            <option value="2" selected>2 personas</option>
+                            <option value="3">3 personas</option>
+                            <option value="4">4 personas</option>
+                            <option value="5+">5 o más</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Mensaje con cariño (Opcional)</label>
+                    <input type="text" id="guest-message" placeholder="¡Felicidades Danna Magali!" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/50 transition">
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 active:scale-98 transition flex items-center justify-center gap-2">
+                    <!-- WhatsApp Icon -->
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.966.527 1.777.78 2.796.78 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.767-5.768-5.767zm3.385 8.169c-.14.394-.712.723-1.002.77-.29.046-.66.068-1.077-.066-.418-.135-.957-.35-1.611-.84-1.282-.962-2.112-2.42-2.27-2.632-.158-.212-.835-1.111-.835-2.118 0-1.008.528-1.505.716-1.702.188-.198.411-.248.55-.248.138 0 .276.002.396.007.127.006.297-.048.465.353.175.419.597 1.455.65 1.562.052.107.086.233.017.373-.069.14-.103.228-.206.35-.103.122-.218.272-.311.365-.104.104-.213.217-.092.424.12.207.534.882 1.144 1.425.786.7 1.449.917 1.656 1.02.207.104.328.087.45-.052.12-.138.517-.604.655-.812.138-.207.276-.173.465-.103.19.07 1.206.568 1.413.672.207.104.345.155.397.241.052.087.052.502-.088.896z"/>
+                        <path d="M12 2C6.48 2 2 6.48 2 12c0 1.82.49 3.53 1.34 5L2 22l5.16-1.31c1.43.79 3.07 1.31 4.84 1.31 5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18.2c-1.57 0-3.04-.44-4.3-1.2l-.31-.18-3.08.78.82-2.98-.2-.33A8.15 8.15 0 013.8 12c0-4.52 3.68-8.2 8.2-8.2s8.2 3.68 8.2 8.2-3.68 8.2-8.2 8.2z"/>
+                    </svg>
+                    Confirmar por WhatsApp (+595 975 793877)
+                </button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <a href="https://wa.me/595975793877?text=%C2%A1Hola!%20Quiero%20confirmar%20mi%20asistencia%20al%20cumple%20N%C2%B0%205%20de%20Danna%20Magali." target="_blank" class="text-xs text-slate-500 hover:text-slate-800 underline transition inline-block">
+                    O enviar mensaje rápido directo por WhatsApp
+                </a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center py-6">
+            <div class="flex items-center justify-center gap-1.5 text-xs text-slate-400">
+                <span>Hecho con</span>
+                <span class="text-coral">♥</span>
+                <span>para los 5 añitos de Danna Magali</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">¡Te esperamos para compartir una tarde llena de magia!</p>
+        </footer>
+
+    </main>
+
+    <!-- Interactive Logic & Web Audio Synthetic Chime / Pop sound -->
+    <script>
+        // Web Audio synthetic bubble pop sound (no external dependencies)
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playBubbleSound(freq = 600) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'sine';
+                // Pitch slide gives bubbly effect
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.8, ctx.currentTime + 0.12);
+                
+                gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.13);
+            } catch (e) {
+                console.warn('Audio not allowed yet', e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const onIcon = document.getElementById('sound-icon-on');
+            const offIcon = document.getElementById('sound-icon-off');
+            const text = document.getElementById('sound-text');
+            
+            if (soundEnabled) {
+                onIcon.classList.remove('hidden');
+                offIcon.classList.add('hidden');
+                text.textContent = 'Pop Sound';
+                playBubbleSound(700);
+            } else {
+                onIcon.classList.add('hidden');
+                offIcon.classList.remove('hidden');
+                text.textContent = 'Silencio';
+            }
+        }
+
+        // Countdown Logic (Target: Nov 15, 16:00 hs)
+        function updateCountdown() {
+            const now = new Date();
+            let targetYear = now.getFullYear();
+            let targetDate = new Date(targetYear, 10, 15, 16, 0, 0); // Month 10 is November
+
+            // If date has passed this year, point to next year
+            if (now.getTime() > targetDate.getTime()) {
+                targetDate = new Date(targetYear + 1, 10, 15, 16, 0, 0);
+            }
+
+            const diff = targetDate.getTime() - now.getTime();
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-secs').textContent = String(seconds).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // RSVP Handler: Creates custom pre-filled WhatsApp message
+        function handleRSVP(e) {
+            e.preventDefault();
+            playBubbleSound(850);
+
+            const name = document.getElementById('guest-name').value.trim();
+            const attending = document.getElementById('guest-attending').value;
+            const count = document.getElementById('guest-count').value;
+            const message = document.getElementById('guest-message').value.trim();
+
+            const isAttending = attending === 'si';
+            
+            let text = `¡Hola! 👋 `;
+            if (isAttending) {
+                text += `Confirmo con mucha alegría mi asistencia al Cumple Nº 5 de *Danna Magali* 🧜‍♀️✨\n\n`;
+                text += `👤 *Nombre:* ${name}\n`;
+                text += `👥 *Total de asistentes:* ${count}\n`;
+            } else {
+                text += `Muchas gracias por la invitación al cumple de *Danna Magali*, con mucha pena no podré asistir en esta ocasión.\n\n`;
+                text += `👤 *Nombre:* ${name}\n`;
+            }
+
+            if (message) {
+                text += `💌 *Mensaje:* "${message}"\n`;
+            }
+
+            text += `\n¡Gracias y nos vemos pronto!`;
+
+            const phone = "595975793877";
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+
+            window.open(url, '_blank');
+        }
+
+        // Calendar Invite generator (.ics download)
+        function downloadCalendarInvite() {
+            playBubbleSound(750);
+            const now = new Date();
+            let year = now.getFullYear();
+            // If Nov 15 already passed this year, schedule next year
+            if (now.getMonth() > 10 || (now.getMonth() === 10 && now.getDate() > 15)) {
+                year++;
+            }
+
+            const startDate = `${year}1115T190000Z`; // 16:00 Paraguay Time (UTC-3) = 19:00Z
+            const endDate = `${year}1115T230000Z`;
+
+            const icsData = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Danna Magali//Cumple 5//ES',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'BEGIN:VEVENT',
+                `DTSTART:${startDate}`,
+                `DTEND:${endDate}`,
+                'SUMMARY:Cumple Nº 5 de Danna Magali 🧜‍♀️✨',
+                'DESCRIPTION:¡Aventura bajo el mar! Festejamos los 5 añitos de Danna Magali en la Quinta de mis abuelos.',
+                'LOCATION:Quinta de mis abuelos, Km 9 Acaray, Ciudad del Este',
+                'STATUS:CONFIRMED',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', `Cumple_Danna_Magali_5.ics`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Floating interactive bubbles on background canvas
+        const canvas = document.getElementById('bubble-canvas');
+        const ctx = canvas.getContext('2d');
+        let bubbles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Bubble {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 80;
+                this.radius = Math.random() * 12 + 6;
+                this.speed = Math.random() * 0.7 + 0.3;
+                this.swaySpeed = Math.random() * 0.02 + 0.01;
+                this.swayAmp = Math.random() * 25 + 10;
+                this.initialX = this.x;
+                this.phase = Math.random() * Math.PI * 2;
+                this.opacity = Math.random() * 0.35 + 0.15;
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.phase += this.swaySpeed;
+                this.x = this.initialX + Math.sin(this.phase) * this.swayAmp;
+
+                if (this.y < -30) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+
+                // Bubble gradient highlight
+                const grad = ctx.createRadialGradient(
+                    this.x - this.radius * 0.3,
+                    this.y - this.radius * 0.3,
+                    this.radius * 0.1,
+                    this.x,
+                    this.y,
+                    this.radius
+                );
+                grad.addColorStop(0, `rgba(255, 255, 255, ${this.opacity + 0.3})`);
+                grad.addColorStop(0.6, `rgba(186, 230, 253, ${this.opacity * 0.5})`);
+                grad.addColorStop(1, `rgba(125, 211, 252, ${this.opacity * 0.15})`);
+
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Crisp border highlight
+                ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity * 0.8})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Shiny specular reflection spot
+                ctx.beginPath();
+                ctx.arc(
+                    this.x - this.radius * 0.35,
+                    this.y - this.radius * 0.35,
+                    this.radius * 0.22,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fillStyle = `rgba(255, 255, 255, 0.75)`;
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        // Initialize bubble particles
+        for (let i = 0; i < 28; i++) {
+            bubbles.push(new Bubble());
+        }
+
+        function animateBubbles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let b of bubbles) {
+                b.update();
+                b.draw();
+            }
+            requestAnimationFrame(animateBubbles);
+        }
+        animateBubbles();
+
+        // Tap on screen to pop interactive mini bubbles
+        window.addEventListener('click', (e) => {
+            // Only trigger if click wasn't directly on an input or select
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') {
+                playBubbleSound(450 + Math.random() * 400);
+            }
+        });
+    </script>
+</body>
+</html>
