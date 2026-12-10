@@ -1,666 +1,1813 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Danna Magali • Cumple Nº 5 | Bajo el Mar</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Inter Font & SF-style typography setup -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', 'sans-serif'],
-                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-                    },
-                    colors: {
-                        ocean: {
-                            50: '#F0F9FF',
-                            100: '#E0F2FE',
-                            200: '#BAE6FD',
-                            300: '#7DD3FC',
-                            400: '#38BDF8',
-                            500: '#0EA5E9',
-                            600: '#0284C7',
-                            900: '#0C4A6E',
-                        },
-                        pearl: '#F8FAFC',
-                        coral: {
-                            soft: '#FDA4AF',
-                            light: '#FFE4E6',
-                            DEFAULT: '#FB7185',
-                        },
-                        seafoam: '#A7F3D0',
-                    },
-                    boxShadow: {
-                        'apple-glass': '0 20px 40px -15px rgba(14, 165, 233, 0.12), 0 0 1px 1px rgba(255, 255, 255, 0.7) inset',
-                        'apple-glow': '0 0 35px -5px rgba(56, 189, 248, 0.3)',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Apple-grade glassmorphism backdrop */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-        }
-        .glass-pill {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-        }
-        /* Custom animated gradient glow */
-        .ocean-mesh {
-            background: radial-gradient(circle at 15% 20%, rgba(224, 242, 254, 0.85) 0%, transparent 45%),
-                        radial-gradient(circle at 85% 30%, rgba(254, 226, 226, 0.5) 0%, transparent 40%),
-                        radial-gradient(circle at 50% 80%, rgba(204, 251, 241, 0.6) 0%, transparent 50%),
-                        linear-gradient(180deg, #F0F9FF 0%, #F8FAFC 100%);
-        }
-        /* Floating bubble animation */
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-14px) rotate(4deg); }
-        }
-        @keyframes gentleSway {
-            0%, 100% { transform: translateX(0) rotate(-1deg); }
-            50% { transform: translateX(8px) rotate(2deg); }
-        }
-        .animate-float {
-            animation: floatSlow 6s ease-in-out infinite;
-        }
-        .animate-sway {
-            animation: gentleSway 7s ease-in-out infinite;
-        }
-        /* Bubble canvas behind */
-        #bubble-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
-        /* Text gradient clip */
-        .text-gradient-sea {
-            background: linear-gradient(135deg, #0284C7 0%, #0369A1 50%, #4338CA 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .text-gradient-mermaid {
-            background: linear-gradient(135deg, #0284C7 0%, #E11D48 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Sistema PWA de presupuestos eléctricos técnicos - Jaheká Soluciones" />
+  <title>Jaheká Soluciones | Presupuestos Eléctricos</title>
 
-        /* HD Rendering & Anti-blur Enhancement for Retina screens */
-        .hd-rendered-image {
-            image-rendering: -webkit-optimize-contrast;
-            image-rendering: crisp-edges;
-            filter: contrast(106%) saturate(108%) drop-shadow(0 4px 12px rgba(14, 165, 233, 0.15));
-            backface-visibility: hidden;
-            transform: translateZ(0);
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- html2pdf.js para descarga directa de archivo PDF numerado al teléfono / carpeta -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#0F172A',
+              electric: '#0284C7',
+              cyan: '#38BDF8',
+              slate: '#475569',
+              surface: '#F8FAFC',
+            }
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          }
         }
-    </style>
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --brand-navy: #0F172A;
+      --brand-electric: #0284C7;
+      --brand-cyan: #38BDF8;
+      --brand-slate: #475569;
+      --brand-surface: #F8FAFC;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Estilos de hoja A4 en vista previa */
+    .a4-sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.14);
+      border: 1px solid #E2E8F0;
+    }
+
+    /* Transiciones suaves */
+    .tab-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Ocultar flechas en inputs numéricos si se desea limpieza */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
+    /* Configuración estricta para impresión / exportación a PDF A4 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #print-area-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+      }
+
+      .a4-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      tr, .avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
 </head>
-<body class="ocean-mesh min-h-screen text-slate-800 antialiased relative selection:bg-ocean-200 selection:text-ocean-900 font-sans pb-16">
+<body class="min-h-screen flex flex-col">
 
-    <!-- Interactive Interactive Bubbles Canvas Background -->
-    <canvas id="bubble-canvas"></canvas>
+  <!-- Barra de Navegación Superior (Oculta al imprimir) -->
+  <header class="no-print sticky top-0 z-40 bg-brand-navy text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Marca y Logo Oficial -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="bg-white rounded-xl p-1.5 shadow-sm flex-shrink-0">
+          <!-- SVG Oficial Exacto Jaheká Soluciones (Lupa con 3 ondas concéntricas y muesca superior izquierda) -->
+          <svg class="w-8 h-8" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Isotipo Jaheká Soluciones">
+            <!-- Onda exterior (r=44): muesca amplia arriba-izquierda y paso libre en el mango -->
+            <path d="M 41.9 17.5 A 44 44 0 0 1 94.1 82.6" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M 73.1 97.6 A 44 44 0 0 1 20.6 35.1" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- Segunda onda concéntrica (r=33) -->
+            <path d="M 46.1 27.6 A 33 33 0 0 1 85.4 76.2" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M 69.9 87.3 A 33 33 0 0 1 30.2 40.7" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- Tercera onda concéntrica (r=22.5) -->
+            <path d="M 50.4 37.2 A 22.5 22.5 0 0 1 77.4 70.1" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M 66.5 78.1 A 22.5 22.5 0 0 1 39.2 46.4" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- Aro principal de la lupa -->
+            <circle cx="57" cy="57" r="14.5" stroke="#0284C7" stroke-width="6.5" fill="#FFFFFF"/>
+            <!-- Brillo interior curvo de la lente -->
+            <path d="M 49.2 53.5 A 8.8 8.8 0 0 1 57.5 48.2" stroke="#0284C7" stroke-width="4.2" stroke-linecap="round"/>
+            <!-- Cuello y mango redondeado de la lupa -->
+            <line x1="67.5" y1="67.5" x2="75.5" y2="75.5" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+            <line x1="76.5" y1="76.5" x2="93.5" y2="93.5" stroke="#0284C7" stroke-width="12.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">Jaheká</span>
+            <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-brand-cyan">Soluciones</span>
+          </div>
+          <p class="text-[11px] text-slate-300 hidden sm:block tracking-wide">
+            Iluminación Técnica • Potencia Industrial • Domótica
+          </p>
+        </div>
+      </div>
 
-    <!-- Top Floating Status Bar / Sound toggle -->
-    <header class="sticky top-4 z-40 max-w-xl mx-auto px-4">
-        <nav class="glass-pill rounded-full py-2.5 px-5 flex items-center justify-between shadow-sm transition-all duration-300">
-            <div class="flex items-center space-x-2">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-xs font-semibold tracking-wide uppercase text-slate-600">Invitación Oficial</span>
-            </div>
-            <div class="flex items-center space-x-3 text-xs text-slate-500 font-medium">
-                <button id="sound-btn" onclick="toggleSound()" class="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/70 hover:bg-white text-slate-700 transition-colors shadow-sm">
-                    <svg id="sound-icon-on" class="w-3.5 h-3.5 text-ocean-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                    <svg id="sound-icon-off" class="w-3.5 h-3.5 text-slate-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
-                    <span id="sound-text">Pop Sound</span>
-                </button>
-            </div>
-        </nav>
-    </header>
+      <!-- Acciones Rápidas en Header -->
+      <div class="flex items-center gap-2">
+        <!-- Botón Instalar PWA (visible cuando el navegador permite instalación o muestra guía) -->
+        <button id="btn-install-pwa" onclick="handleInstallPWA()" title="Instalar aplicación en dispositivo" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-brand-cyan border border-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span id="pwa-status-label">App Offline</span>
+        </button>
 
-    <!-- Main Container -->
-    <main class="relative z-10 max-w-xl mx-auto px-4 pt-6 space-y-8">
+        <!-- Botón Historial / Bibliorato -->
+        <button onclick="openSavedModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
+          <svg class="w-4 h-4 text-brand-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+          </svg>
+          <span class="hidden md:inline">Bibliorato</span>
+          <span id="saved-count-badge" class="bg-brand-electric text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
 
-        <!-- Hero Section: Apple Minimalist Aesthetic -->
-        <section class="text-center pt-8 pb-4">
-            <!-- Ocean Motif Tag -->
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-ocean-100 shadow-sm text-xs font-medium text-ocean-700 mb-6">
-                <!-- Mini Sea Star Icon -->
-                <svg class="w-4 h-4 text-coral" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2l2.9 6.8 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.4l7.1-.6L12 2z"/>
-                </svg>
-                <span>Aventura en el fondo del mar</span>
-            </div>
+        <!-- Botón Guardar -->
+        <button onclick="saveCurrentQuote(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+          </svg>
+          <span class="hidden sm:inline">Archivar</span>
+        </button>
 
-            <!-- Big Name with Apple clean typography -->
-            <h1 class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 mb-2">
-                Danna <span class="text-gradient-sea">Magali</span>
-            </h1>
+        <!-- Botón Descargar / Exportar PDF -->
+        <button onclick="downloadDirectPDF()" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-brand-electric hover:bg-sky-500 text-white shadow-md shadow-sky-950/40 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>Guardar PDF</span>
+        </button>
+      </div>
+    </div>
 
-            <p class="font-serif italic text-2xl sm:text-3xl text-coral mb-4">
-                ¡Cumple Nº 5!
-            </p>
+    <!-- Barra de Pestañas Móvil / Tablet -->
+    <div class="bg-slate-900/90 border-t border-slate-800 px-4 py-2 flex items-center justify-between gap-2 lg:hidden">
+      <div class="flex bg-slate-800 p-1 rounded-xl w-full max-w-md mx-auto">
+        <button id="tab-edit" onclick="switchView('edit')" class="tab-btn flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-brand-electric text-white shadow">
+          1. Editar Presupuesto
+        </button>
+        <button id="tab-preview" onclick="switchView('preview')" class="tab-btn flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-white">
+          2. Vista Previa A4 / PDF
+        </button>
+      </div>
+    </div>
+  </header>
 
-            <p class="max-w-md mx-auto text-sm sm:text-base text-slate-500 leading-relaxed font-normal px-2">
-                Bajo las olas cristalinas y entre mágicas burbujas, te invito a sumergirte en una tarde inolvidable llena de diversión, risas y sorpresas.
-            </p>
+  <!-- Notificación Toast Flotante -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-            <!-- Princess Main Feature Spotlight (Hero Card with Illustrated Sea Friends) -->
-            <div class="relative max-w-md mx-auto my-6 px-2">
-                <!-- Ambient Glow Ring -->
-                <div class="absolute -inset-3 bg-gradient-to-r from-ocean-300 via-rose-200 to-teal-200 rounded-[2.5rem] blur-xl opacity-60 animate-pulse pointer-events-none"></div>
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-                <!-- Main Glass Stage for Mermaid & Sea Friends -->
-                <div class="relative glass-panel rounded-[2rem] p-4 sm:p-5 shadow-apple-glass border border-white/85 transition-all duration-500 hover:shadow-apple-glow overflow-hidden">
-                    
-                    <!-- Top Ribbon Badge -->
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <span class="inline-flex items-center gap-1.5 bg-white/85 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-ocean-900 border border-white/90 shadow-sm">
-                            <span class="text-amber-500">👑</span> Princesa Danna Magali
-                        </span>
-                        <div class="flex items-center gap-1.5">
-                            <span class="inline-flex items-center gap-1 bg-rose-50/85 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-coral border border-rose-100 shadow-sm">
-                                ✨ ¡5 Añitos!
-                            </span>
-                        </div>
-                    </div>
+      <!-- COLUMNA IZQUIERDA: EDITOR DE PRESUPUESTO -->
+      <section id="editor-panel" class="no-print lg:col-span-7 space-y-5">
 
-                    <!-- Photo Stage Frame -->
-                    <div class="relative w-full rounded-2xl bg-white/95 p-2 sm:p-3 overflow-hidden border border-white/80 shadow-inner group">
-                        <div class="relative overflow-hidden rounded-xl bg-gradient-to-b from-sky-50 via-white to-rose-50/40 flex items-center justify-center min-h-[260px] sm:min-h-[320px]">
-                            <!-- Main High-Definition Rendered Image from Google Drive -->
-                            <img 
-                                id="princess-hero-img"
-                                src="https://lh3.googleusercontent.com/d/1KkqW2s_4R8yDOKWMLCuwJP9o__tSqbim=s0" 
-                                alt="Danna Magali - Temática Sirenita Cumple 5"
-                                class="hd-rendered-image w-full h-auto max-h-[340px] sm:max-h-[400px] object-contain mx-auto transition-all duration-700 group-hover:scale-105"
-                                onerror="handleImgError(this)"
-                                loading="eager"
-                                referrerpolicy="no-referrer"
-                            />
-                        </div>
-                    </div>
-
-                    <!-- Bottom Feature Details & HD Controls -->
-                    <div class="mt-3 text-center space-y-1 pb-1">
-                        <div>
-                            <p class="text-xs font-semibold text-slate-700">Temática Infantil Submarina</p>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Acompaña a la princesita Danna en su fiesta inolvidable</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Floating Accent Bubbles -->
-                <div class="absolute -top-3 -left-2 animate-float w-9 h-9 rounded-full bg-white/90 shadow-md flex items-center justify-center text-teal-500 border border-white text-base">
-                    🫧
-                </div>
-                <div class="absolute -bottom-2 -right-1 animate-float w-9 h-9 rounded-full bg-white/90 shadow-md flex items-center justify-center text-rose-400 border border-white text-base" style="animation-delay: 1.8s;">
-                    🐠
-                </div>
-            </div>
-        </section>
-
-        <!-- Countdown Card: Precision Apple Style -->
-        <section class="glass-panel rounded-3xl p-6 shadow-apple-glass text-center">
-            <span class="text-xs font-semibold uppercase tracking-wider text-ocean-600 block mb-3">La aventura comienza en</span>
-            <div class="grid grid-cols-4 gap-3 max-w-sm mx-auto" id="countdown-grid">
-                <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-white/60">
-                    <span id="cd-days" class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono block">--</span>
-                    <span class="text-[10px] font-medium uppercase text-slate-400">Días</span>
-                </div>
-                <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-white/60">
-                    <span id="cd-hours" class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono block">--</span>
-                    <span class="text-[10px] font-medium uppercase text-slate-400">Horas</span>
-                </div>
-                <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-white/60">
-                    <span id="cd-mins" class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono block">--</span>
-                    <span class="text-[10px] font-medium uppercase text-slate-400">Min</span>
-                </div>
-                <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-white/60">
-                    <span id="cd-secs" class="text-2xl sm:text-3xl font-extrabold text-ocean-600 font-mono block">--</span>
-                    <span class="text-[10px] font-medium uppercase text-slate-400">Seg</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Event Details Cards (Apple Widget Style) -->
-        <section class="space-y-4">
-            <!-- Date & Time -->
-            <div class="glass-panel rounded-3xl p-6 shadow-apple-glass flex items-start gap-4 transition hover:bg-white/80">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-ocean-500 to-cyan-400 text-white flex-shrink-0 flex items-center justify-center shadow-md">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                </div>
-                <div class="flex-1">
-                    <span class="text-xs font-semibold text-ocean-600 uppercase tracking-wider block">¿Cuándo?</span>
-                    <h2 class="text-lg font-bold text-slate-900 mt-0.5">Domingo, 15 de Noviembre</h2>
-                    <p class="text-sm text-slate-500 font-medium">16:00 Horas (Puntual)</p>
-
-                    <button onclick="downloadCalendarInvite()" class="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-ocean-700 bg-ocean-50 border border-ocean-200/80 hover:bg-ocean-100 transition shadow-sm active:scale-95">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        Agendar en Google / Apple Calendar
-                    </button>
-                </div>
-            </div>
-
-            <!-- Location Details -->
-            <div class="glass-panel rounded-3xl p-6 shadow-apple-glass flex flex-col gap-4 transition hover:bg-white/80">
-                <div class="flex items-start gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-400 to-coral text-white flex-shrink-0 flex items-center justify-center shadow-md">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                    </div>
-                    <div class="flex-1">
-                        <span class="text-xs font-semibold text-rose-500 uppercase tracking-wider block">¿Dónde?</span>
-                        <h2 class="text-lg font-bold text-slate-900 mt-0.5">Quinta de mis abuelos</h2>
-                        <p class="text-sm text-slate-600 font-medium">Km 9 Acaray</p>
-                        <p class="text-xs text-slate-400 mt-0.5">Ciudad del Este, Paraguay</p>
-                    </div>
-                </div>
-
-                <!-- Google Maps Actions -->
-                <div class="pt-2 border-t border-slate-100/80 flex flex-col sm:flex-row gap-2">
-                    <a href="https://maps.app.goo.gl/bTTSYpXhdbFuQuJC6?g_st=iw" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition active:scale-95 shadow-sm">
-                        <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
-                        </svg>
-                        Abrir ubicación en Google Maps
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Under-the-Sea Little Info Grid -->
-        <section class="grid grid-cols-2 gap-3 text-center">
-            <div class="glass-panel p-4 rounded-2xl">
-                <div class="text-xl mb-1">🪸</div>
-                <h4 class="text-xs font-bold text-slate-800">Dress Code</h4>
-                <p class="text-[11px] text-slate-500 mt-0.5">Cómodo y fresco con toques pastel o acuáticos</p>
-            </div>
-            <div class="glass-panel p-4 rounded-2xl">
-                <div class="text-xl mb-1">🧜‍♀️</div>
-                <h4 class="text-xs font-bold text-slate-800">Mucha Diversión</h4>
-                <p class="text-[11px] text-slate-500 mt-0.5">Juegos, sorpresas, merienda mágica y pileta</p>
-            </div>
-        </section>
-
-        <!-- RSVP Confirmation Form with WhatsApp Engine -->
-        <section id="rsvp-section" class="glass-panel rounded-3xl p-6 sm:p-8 shadow-apple-glass">
-            <div class="text-center mb-6">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200/60 mb-2">
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 14.5a1 1 0 11-2 0 1 1 0 012 0zm0-3.5a1 1 0 01-2 0V7a1 1 0 112 0v6z"/></svg>
-                    Confirmación de Asistencia
+        <!-- Barra de estado y acciones del documento actual -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sky-50 text-brand-electric font-display font-bold text-sm border border-sky-100">
+              #
+            </span>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="font-display font-bold text-base sm:text-lg text-brand-navy">
+                  Presupuesto <span id="header-quote-number" class="text-brand-electric">N° 0001</span>
+                </h1>
+                <span id="autosave-indicator" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Guardado automático
                 </span>
-                <h3 class="text-xl font-bold text-slate-900">¿Nos acompañas en este día mágico?</h3>
-                <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                    Por favor confirma tu presencia para preparar la mejor recepción submarina para ti.
-                </p>
+              </div>
+              <p class="text-xs text-brand-slate">Completa los ítems y descarga el documento técnico en PDF.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="confirmNewQuote()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-brand-slate hover:text-brand-navy bg-slate-100 hover:bg-slate-200/70 transition">
+              + Nuevo
+            </button>
+            <button onclick="openCompanySettingsModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-brand-electric hover:bg-sky-50 border border-sky-200 transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              Mis Datos
+            </button>
+          </div>
+        </div>
+
+        <!-- TARJETA 1: DATOS DEL CLIENTE Y DEL PRESUPUESTO -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="bg-brand-navy px-4 sm:px-5 py-3 flex items-center justify-between">
+            <h2 class="font-display font-bold text-sm text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brand-cyan"></span>
+              Datos del Cliente y Configuración
+            </h2>
+            <span class="text-[11px] text-slate-300 font-medium">Encabezado del documento</span>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-4">
+            <!-- Datos del Cliente -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Cliente / Razón Social *</label>
+                <input type="text" id="client-name" placeholder="Ej. Residencia Familia Benítez / Constructora Sur" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-electric focus:ring-2 focus:ring-sky-500/20" oninput="handleFormChange()" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">RUC / C.I. N°</label>
+                <input type="text" id="client-ruc" placeholder="Ej. 80045123-4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-electric focus:ring-2 focus:ring-sky-500/20" oninput="handleFormChange()" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Teléfono / WhatsApp</label>
+                <input type="text" id="client-phone" placeholder="Ej. +595 981 555 123" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-electric focus:ring-2 focus:ring-sky-500/20" oninput="handleFormChange()" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Dirección / Ubicación de Obra</label>
+                <input type="text" id="client-address" placeholder="Ej. Barrio Boquerón, Ciudad del Este" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-electric focus:ring-2 focus:ring-sky-500/20" oninput="handleFormChange()" />
+              </div>
             </div>
 
-            <form id="rsvp-form" onsubmit="handleRSVP(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nombre y Apellido</label>
-                    <input type="text" id="guest-name" required placeholder="Ej: Familia González" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/50 transition">
-                </div>
+            <div class="border-t border-slate-100 pt-3.5">
+              <label class="block text-xs font-semibold text-brand-slate mb-1">Título / Referencia del Proyecto</label>
+              <input type="text" id="project-title" placeholder="Ej. Instalación de iluminación arquitectónica LED, tableros y domótica" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:border-brand-electric focus:ring-2 focus:ring-sky-500/20" oninput="handleFormChange()" />
+            </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">¿Asistirás?</label>
-                        <select id="guest-attending" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/50 transition">
-                            <option value="si">¡Sí, ahí estaré! ✨</option>
-                            <option value="no">No podré asistir 😢</option>
-                        </select>
+            <!-- Parámetros del Presupuesto -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">N° Presupuesto</label>
+                <input type="text" id="quote-number" value="0001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-electric" oninput="handleFormChange()" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Fecha de Emisión</label>
+                <input type="date" id="quote-date" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:outline-none focus:border-brand-electric" oninput="handleFormChange()" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Validez (Días)</label>
+                <input type="number" id="quote-validity" value="15" min="1" max="365" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-electric" oninput="handleFormChange()" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Moneda</label>
+                <select id="quote-currency" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm font-semibold text-brand-electric bg-sky-50/40 focus:outline-none focus:border-brand-electric" onchange="handleCurrencyChange()">
+                  <option value="PYG">Guaraníes (Gs.)</option>
+                  <option value="USD">Dólares (USD)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TARJETA 2: DETALLE DE ÍTEMS Y CATÁLOGO RÁPIDO -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="bg-brand-navy px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display font-bold text-sm text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brand-cyan"></span>
+              Detalle de Materiales y Mano de Obra
+            </h2>
+            <div class="flex items-center gap-2">
+              <button onclick="openCatalogModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-brand-electric hover:bg-sky-500 text-white shadow-sm transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+                Catálogo Rápido
+              </button>
+              <button onclick="addBlankItem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-brand-cyan border border-slate-700 transition">
+                + Ítem Libre
+              </button>
+            </div>
+          </div>
+
+          <!-- Lista / Tabla de Ítems -->
+          <div class="p-3 sm:p-4 space-y-3" id="items-editor-list">
+            <!-- Renderizado dinámicamente por JS -->
+          </div>
+
+          <!-- Pie para agregar ítem rápido -->
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <button onclick="addBlankItem()" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-electric hover:text-sky-700 py-1.5 px-2.5 rounded-xl hover:bg-sky-50 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              Agregar nueva línea de presupuesto
+            </button>
+            <div class="flex items-center gap-2 text-xs text-brand-slate">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="group-by-category" class="rounded text-brand-electric focus:ring-brand-electric" onchange="handleFormChange()" checked />
+                <span>Agrupar por categoría en PDF</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TARJETA 3: RESUMEN FINANCIERO, IMPUESTOS Y CONDICIONES -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="bg-brand-navy px-4 sm:px-5 py-3">
+            <h2 class="font-display font-bold text-sm text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brand-cyan"></span>
+              Totales, Descuentos y Condiciones Comerciales
+            </h2>
+          </div>
+
+          <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Condiciones y Notas -->
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Forma de Pago</label>
+                <input type="text" id="payment-terms" value="50% anticipo para inicio de obra y 50% contra entrega conforme." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-brand-electric" oninput="handleFormChange()" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Notas Técnicas / Garantía</label>
+                <textarea id="quote-notes" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-brand-electric" oninput="handleFormChange()">• Incluye pruebas de aislamiento, balanceo de fases y verificación de protecciones.
+• Garantía escrita de 12 meses sobre la mano de obra ejecutada.
+• Plazo estimado de ejecución a coordinar tras aprobación.</textarea>
+              </div>
+            </div>
+
+            <!-- Cálculos de Descuento, IVA y Total -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-brand-slate font-medium">Subtotal General:</span>
+                <span id="calc-subtotal" class="font-display font-bold text-brand-navy">Gs. 0</span>
+              </div>
+
+              <!-- Descuento -->
+              <div class="flex items-center justify-between gap-2 text-sm">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-brand-slate font-medium">Descuento:</span>
+                  <select id="discount-type" class="rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs font-semibold" onchange="handleFormChange()">
+                    <option value="percent">%</option>
+                    <option value="fixed">Monto</option>
+                  </select>
+                </div>
+                <input type="number" id="discount-value" value="0" min="0" step="any" class="w-28 text-right rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-sm font-semibold focus:outline-none focus:border-brand-electric" oninput="handleFormChange()" />
+              </div>
+
+              <!-- IVA -->
+              <div class="flex items-center justify-between gap-2 text-sm">
+                <span class="text-brand-slate font-medium">Tratamiento IVA:</span>
+                <select id="tax-mode" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-brand-navy focus:outline-none focus:border-brand-electric" onchange="handleFormChange()">
+                  <option value="included">IVA 10% Incluido</option>
+                  <option value="add10">+ Agregar IVA 10%</option>
+                  <option value="exempt">Exento / Sin IVA</option>
+                </select>
+              </div>
+
+              <div id="tax-detail-row" class="flex items-center justify-between text-xs text-brand-slate">
+                <span id="tax-detail-label">IVA (10% incluido):</span>
+                <span id="calc-tax" class="font-semibold">Gs. 0</span>
+              </div>
+
+              <div class="border-t border-slate-200 pt-3 flex items-center justify-between">
+                <span class="font-display font-extrabold text-base text-brand-navy">TOTAL GENERAL</span>
+                <span id="calc-total" class="font-display font-extrabold text-xl text-brand-electric">Gs. 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: VISTA PREVIA EN TIEMPO REAL DE HOJA A4 / PDF -->
+      <section id="preview-panel" class="lg:col-span-5 lg:sticky lg:top-20">
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-electric animate-pulse"></span>
+            <h2 class="font-display font-bold text-sm text-brand-navy">Vista Previa Documento A4</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="downloadDirectPDF()" class="text-xs font-bold text-white bg-brand-electric hover:bg-sky-500 flex items-center gap-1 px-3 py-1.5 rounded-xl shadow-sm transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Descargar PDF
+            </button>
+            <button onclick="exportToPDF()" title="Imprimir o abrir diálogo del sistema" class="text-xs font-bold text-brand-navy hover:bg-slate-200 bg-slate-100 flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+              </svg>
+              Imprimir
+            </button>
+          </div>
+        </div>
+
+        <!-- ÁREA IMPRIMIBLE A4 -->
+        <div id="print-area-wrapper" class="overflow-x-auto pb-6">
+          <div id="a4-document" class="a4-sheet rounded-2xl lg:rounded-xl p-6 sm:p-8 lg:p-7 flex flex-col justify-between text-brand-navy">
+
+            <div>
+              <!-- ENCABEZADO OFICIAL DEL PRESUPUESTO -->
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b-2 border-brand-navy">
+                <!-- Logotipo Completo Exacto Jaheká Soluciones -->
+                <div class="flex items-center gap-3.5">
+                  <svg class="w-16 h-16 flex-shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 41.9 17.5 A 44 44 0 0 1 94.1 82.6" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 73.1 97.6 A 44 44 0 0 1 20.6 35.1" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 46.1 27.6 A 33 33 0 0 1 85.4 76.2" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 69.9 87.3 A 33 33 0 0 1 30.2 40.7" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 50.4 37.2 A 22.5 22.5 0 0 1 77.4 70.1" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 66.5 78.1 A 22.5 22.5 0 0 1 39.2 46.4" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+                    <circle cx="57" cy="57" r="14.5" stroke="#0284C7" stroke-width="6.5" fill="#FFFFFF"/>
+                    <path d="M 49.2 53.5 A 8.8 8.8 0 0 1 57.5 48.2" stroke="#0284C7" stroke-width="4.2" stroke-linecap="round"/>
+                    <line x1="67.5" y1="67.5" x2="75.5" y2="75.5" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
+                    <line x1="76.5" y1="76.5" x2="93.5" y2="93.5" stroke="#0284C7" stroke-width="12.5" stroke-linecap="round"/>
+                  </svg>
+                  <div>
+                    <div class="leading-none">
+                      <span class="font-display font-extrabold text-2xl tracking-tight text-brand-navy">Jaheká</span>
+                      <span class="block font-display font-bold text-base tracking-wide text-brand-electric mt-0.5">Soluciones</span>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Invitados</label>
-                        <select id="guest-count" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/50 transition">
-                            <option value="1">1 persona</option>
-                            <option value="2" selected>2 personas</option>
-                            <option value="3">3 personas</option>
-                            <option value="4">4 personas</option>
-                            <option value="5+">5 o más</option>
-                        </select>
-                    </div>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-brand-slate mt-1.5">
+                      Iluminación Técnica • Potencia Industrial • Domótica
+                    </p>
+                    <p id="pdf-company-meta" class="text-[10px] text-brand-slate mt-0.5">
+                      RUC: 5007901-8 • Ciudad del Este, Paraguay • Tel: 0981 973 106
+                    </p>
+                  </div>
                 </div>
 
+                <!-- Caja de Número de Presupuesto -->
+                <div class="bg-brand-navy text-white rounded-xl px-4 py-3 text-left sm:text-right flex-shrink-0">
+                  <span class="block text-[10px] font-semibold uppercase tracking-widest text-brand-cyan">Presupuesto Técnico</span>
+                  <span id="pdf-quote-number" class="block font-display font-extrabold text-lg tracking-tight mt-0.5">N° 0001</span>
+                  <div class="text-[10px] text-slate-300 mt-1 space-y-0.5">
+                    <div>Fecha: <strong id="pdf-quote-date" class="text-white">--/--/----</strong></div>
+                    <div>Validez: <strong id="pdf-quote-validity" class="text-white">15 días</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BLOQUE DE DATOS DEL CLIENTE Y PROYECTO -->
+              <div class="mt-4 bg-slate-50 border border-slate-200/90 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Mensaje con cariño (Opcional)</label>
-                    <input type="text" id="guest-message" placeholder="¡Felicidades Danna Magali!" class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/50 transition">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-electric block">Preparado para</span>
+                  <p id="pdf-client-name" class="font-display font-bold text-sm text-brand-navy mt-0.5">Cliente a confirmar</p>
+                  <p id="pdf-client-ruc" class="text-brand-slate text-[11px] mt-0.5">RUC / CI: —</p>
+                </div>
+                <div class="sm:text-right">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-electric block">Ubicación y Contacto</span>
+                  <p id="pdf-client-address" class="text-brand-navy font-medium text-[11px] mt-0.5">—</p>
+                  <p id="pdf-client-phone" class="text-brand-slate text-[11px] mt-0.5">Tel: —</p>
+                </div>
+                <div class="sm:col-span-2 pt-2 border-t border-slate-200/80">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-slate">Referencia de Obra / Proyecto: </span>
+                  <span id="pdf-project-title" class="font-semibold text-brand-navy">Servicios e Instalaciones Eléctricas</span>
+                </div>
+              </div>
+
+              <!-- TABLA DE ÍTEMS DEL PRESUPUESTO -->
+              <div class="mt-5">
+                <table class="w-full border-collapse text-left">
+                  <thead>
+                    <tr class="bg-brand-navy text-white text-[10px] uppercase tracking-wider">
+                      <th class="py-2 px-2.5 rounded-tl-lg font-display font-bold w-8 text-center">#</th>
+                      <th class="py-2 px-2.5 font-display font-bold">Descripción Técnica</th>
+                      <th class="py-2 px-2 font-display font-bold text-center w-12">Unid.</th>
+                      <th class="py-2 px-2 font-display font-bold text-right w-14">Cant.</th>
+                      <th class="py-2 px-2.5 font-display font-bold text-right w-24">P. Unit.</th>
+                      <th class="py-2 px-2.5 rounded-tr-lg font-display font-bold text-right w-28">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pdf-items-tbody" class="text-[11px] divide-y divide-slate-200">
+                    <!-- Filas generadas dinámicamente -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- BLOQUE DE TOTALES Y CONDICIONES -->
+              <div class="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-start avoid-break">
+                <!-- Condiciones y Notas -->
+                <div class="sm:col-span-7 space-y-2.5 text-[10px] text-brand-slate">
+                  <div class="bg-sky-50/60 border-l-3 border-brand-electric p-2.5 rounded-r-lg" style="border-left: 3px solid #0284C7;">
+                    <span class="font-display font-bold text-brand-navy block uppercase tracking-wider text-[9px]">Condiciones de Pago</span>
+                    <p id="pdf-payment-terms" class="text-brand-navy font-medium mt-0.5">50% anticipo para inicio de obra y 50% contra entrega conforme.</p>
+                  </div>
+                  <div>
+                    <span class="font-display font-bold text-brand-navy block uppercase tracking-wider text-[9px] mb-0.5">Alcance Técnico y Garantía</span>
+                    <div id="pdf-quote-notes" class="whitespace-pre-line leading-relaxed text-brand-slate"></div>
+                  </div>
                 </div>
 
-                <!-- Submit Button -->
-                <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 active:scale-98 transition flex items-center justify-center gap-2">
-                    <!-- WhatsApp Icon -->
-                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.966.527 1.777.78 2.796.78 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.767-5.768-5.767zm3.385 8.169c-.14.394-.712.723-1.002.77-.29.046-.66.068-1.077-.066-.418-.135-.957-.35-1.611-.84-1.282-.962-2.112-2.42-2.27-2.632-.158-.212-.835-1.111-.835-2.118 0-1.008.528-1.505.716-1.702.188-.198.411-.248.55-.248.138 0 .276.002.396.007.127.006.297-.048.465.353.175.419.597 1.455.65 1.562.052.107.086.233.017.373-.069.14-.103.228-.206.35-.103.122-.218.272-.311.365-.104.104-.213.217-.092.424.12.207.534.882 1.144 1.425.786.7 1.449.917 1.656 1.02.207.104.328.087.45-.052.12-.138.517-.604.655-.812.138-.207.276-.173.465-.103.19.07 1.206.568 1.413.672.207.104.345.155.397.241.052.087.052.502-.088.896z"/>
-                        <path d="M12 2C6.48 2 2 6.48 2 12c0 1.82.49 3.53 1.34 5L2 22l5.16-1.31c1.43.79 3.07 1.31 4.84 1.31 5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18.2c-1.57 0-3.04-.44-4.3-1.2l-.31-.18-3.08.78.82-2.98-.2-.33A8.15 8.15 0 013.8 12c0-4.52 3.68-8.2 8.2-8.2s8.2 3.68 8.2 8.2-3.68 8.2-8.2 8.2z"/>
-                    </svg>
-                    Confirmar por WhatsApp (+595 975 793877)
-                </button>
-            </form>
-
-            <div class="mt-4 text-center">
-                <a href="https://wa.me/595975793877?text=%C2%A1Hola!%20Quiero%20confirmar%20mi%20asistencia%20al%20cumple%20N%C2%B0%205%20de%20Danna%20Magali." target="_blank" class="text-xs text-slate-500 hover:text-slate-800 underline transition inline-block">
-                    O enviar mensaje rápido directo por WhatsApp
-                </a>
+                <!-- Caja de Resumen Numérico -->
+                <div class="sm:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-xs">
+                  <div class="flex justify-between text-brand-slate">
+                    <span>Subtotal:</span>
+                    <span id="pdf-subtotal" class="font-semibold text-brand-navy">Gs. 0</span>
+                  </div>
+                  <div id="pdf-discount-row" class="hidden flex justify-between text-emerald-700">
+                    <span id="pdf-discount-label">Descuento:</span>
+                    <span id="pdf-discount" class="font-semibold">- Gs. 0</span>
+                  </div>
+                  <div id="pdf-tax-row" class="flex justify-between text-brand-slate text-[11px]">
+                    <span id="pdf-tax-label">IVA (10% incluido):</span>
+                    <span id="pdf-tax" class="font-medium">Gs. 0</span>
+                  </div>
+                  <div class="pt-2 border-t-2 border-brand-navy flex justify-between items-baseline">
+                    <span class="font-display font-extrabold text-xs text-brand-navy">TOTAL</span>
+                    <span id="pdf-total" class="font-display font-extrabold text-base text-brand-electric">Gs. 0</span>
+                  </div>
+                </div>
+              </div>
             </div>
-        </section>
 
-        <!-- Footer -->
-        <footer class="text-center py-6">
-            <div class="flex items-center justify-center gap-1.5 text-xs text-slate-400">
-                <span>Hecho con</span>
-                <span class="text-coral">♥</span>
-                <span>para los 5 añitos de Danna Magali</span>
+            <!-- PIE DE PÁGINA Y FIRMAS -->
+            <div class="mt-8 pt-4 border-t border-slate-200 avoid-break">
+              <div class="grid grid-cols-2 gap-8 pt-4 text-center text-[10px] text-brand-slate">
+                <div>
+                  <div class="border-b border-slate-400 w-40 mx-auto mb-1.5"></div>
+                  <p class="font-display font-bold text-brand-navy">Jaheká Soluciones</p>
+                  <p>Departamento Técnico / Ingeniería</p>
+                </div>
+                <div>
+                  <div class="border-b border-slate-400 w-40 mx-auto mb-1.5"></div>
+                  <p class="font-display font-bold text-brand-navy">Aceptación del Cliente</p>
+                  <p>Firma, Aclaración y Fecha</p>
+                </div>
+              </div>
+              <div class="mt-4 text-center text-[9px] text-slate-400 flex items-center justify-center gap-2">
+                <span>Jaheká Soluciones • Ingeniería Eléctrica, Iluminación y Domótica</span>
+                <span>•</span>
+                <span id="pdf-footer-contact">Ciudad del Este, Paraguay</span>
+              </div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1">¡Te esperamos para compartir una tarde llena de magia!</p>
-        </footer>
 
-    </main>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 
-    <!-- Interactive Logic & Web Audio Synthetic Chime / Pop sound -->
-    <script>
-        // Web Audio synthetic bubble pop sound (no external dependencies)
-        let audioCtx = null;
-        let soundEnabled = true;
+  <!-- MODAL 1: CATÁLOGO RÁPIDO DE SERVICIOS ELÉCTRICOS -->
+  <div id="catalog-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy px-5 py-4 flex items-center justify-between text-white">
+        <div>
+          <h3 class="font-display font-bold text-base sm:text-lg">Catálogo Rápido — Jaheká Soluciones</h3>
+          <p class="text-xs text-slate-300">Selecciona conceptos habituales para agregarlos al presupuesto al instante</p>
+        </div>
+        <button onclick="closeModal('catalog-modal')" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
 
-        function getAudioContext() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) {
-                    audioCtx = new AudioContext();
-                }
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            return audioCtx;
+      <!-- Filtro por Categoría -->
+      <div class="p-3 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-2.5">
+        <input type="text" id="catalog-search" placeholder="Buscar por nombre (ej. perfil LED, tablero, cable 2.5, domótica)..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-electric" oninput="renderCatalogItems()" />
+        <select id="catalog-category-filter" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white focus:outline-none focus:border-brand-electric" onchange="renderCatalogItems()">
+          <option value="ALL">Todas las categorías</option>
+        </select>
+      </div>
+  <!-- MODAL 2: BIBLIORATO DIGITAL DE PRESUPUESTOS GUARDADOS -->
+  <div id="saved-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy px-5 py-4 flex items-center justify-between text-white">
+        <div>
+          <h3 class="font-display font-bold text-base sm:text-lg">Bibliorato de Presupuestos — Jaheká Soluciones</h3>
+          <p class="text-xs text-slate-300">Guardados localmente en este dispositivo y listos para descargar en PDF numerado</p>
+        </div>
+        <button onclick="closeModal('saved-modal')" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Barra de Carpeta en el Teléfono / PC -->
+      <div class="px-5 py-3 bg-sky-50/90 border-b border-sky-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-brand-navy">
+          <svg class="w-4 h-4 text-brand-electric flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
+          <span id="folder-link-status" class="font-medium">
+            Cada PDF se guarda numerado (<code class="font-mono text-[11px] bg-white px-1 rounded">Presupuesto_0001_...pdf</code>) en tu carpeta de Descargas o carpeta vinculada.
+          </span>
+        </div>
+        <button id="btn-link-folder" onclick="linkDeviceFolder()" class="px-3 py-1.5 rounded-xl font-display font-bold bg-brand-electric hover:bg-sky-500 text-white shadow-sm transition flex-shrink-0">
+          Elegir carpeta del dispositivo
+        </button>
+      </div>
+
+      <div id="saved-quotes-list" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+        <!-- Lista de presupuestos guardados -->
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+        <button onclick="exportBackupJSON()" class="text-xs font-semibold text-brand-electric hover:underline">
+          Descargar copia completa del bibliorato (.json)
+        </button>
+        <button onclick="closeModal('saved-modal')" class="px-4 py-2 rounded-xl text-xs font-display font-bold bg-brand-navy text-white hover:bg-slate-800">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CONFIGURACIÓN DE DATOS DE JAHEKÁ SOLUCIONES -->
+  <div id="company-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy px-5 py-4 flex items-center justify-between text-white">
+        <h3 class="font-display font-bold text-base">Datos de Jaheká Soluciones en PDF</h3>
+        <button onclick="closeModal('company-modal')" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-brand-slate mb-1">RUC de la Empresa</label>
+          <input type="text" id="comp-ruc" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-brand-electric" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-brand-slate mb-1">Teléfono / WhatsApp Comercial</label>
+          <input type="text" id="comp-phone" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-brand-electric" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-brand-slate mb-1">Ciudad / Dirección</label>
+          <input type="text" id="comp-city" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-brand-electric" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-brand-slate mb-1">Correo Electrónico</label>
+          <input type="email" id="comp-email" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-brand-electric" />
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeModal('company-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-brand-slate hover:bg-slate-200">
+          Cancelar
+        </button>
+        <button onclick="saveCompanySettings()" class="px-4 py-2 rounded-xl text-xs font-display font-bold bg-brand-electric text-white hover:bg-sky-500">
+          Guardar Datos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CONFIRMACIÓN PERSONALIZADA (SIN window.confirm / alert) -->
+  <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-50 text-brand-electric flex items-center justify-center flex-shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h4 id="confirm-title" class="font-display font-bold text-base text-brand-navy">Confirmar acción</h4>
+          <p id="confirm-message" class="text-xs text-brand-slate mt-1 leading-relaxed">¿Deseas continuar?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('confirm-modal')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-brand-slate bg-slate-100 hover:bg-slate-200">
+          Cancelar
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs font-display font-bold bg-brand-electric text-white hover:bg-sky-500">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. CONFIGURACIÓN PWA (MANIFEST DINÁMICO + SERVICE WORKER OFFLINE)
+     *************************************************************************/
+    let deferredPrompt = null;
+
+    function initPWA() {
+      try {
+        // Icono SVG codificado para el Manifest de la PWA
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0F172A"/><g transform="translate(56,56) scale(3.33)"><path d="M 41.5 18.8 A 45 45 0 1 1 25.1 31.3" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M 45.8 27.6 A 35 35 0 1 1 32.9 37.5" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M 50.1 36.4 A 25 25 0 1 1 40.7 43.7" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round" fill="none"/><circle cx="58" cy="58" r="16" stroke="#38BDF8" stroke-width="6.5" fill="#0F172A"/><path d="M 49.5 54 A 10 10 0 0 1 58.5 48" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round" fill="none"/><line x1="70.5" y1="70.5" x2="91" y2="91" stroke="#38BDF8" stroke-width="11" stroke-linecap="round"/></g></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+        const manifest = {
+          name: 'Jaheká Soluciones - Presupuestos Eléctricos',
+          short_name: 'Jaheká Presup.',
+          description: 'Generador profesional de presupuestos eléctricos técnicos e industriales.',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#0F172A',
+          theme_color: '#0F172A',
+          orientation: 'portrait-primary',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestURL;
+        document.head.appendChild(link);
+
+        // Registrar Service Worker inline si el navegador lo soporta
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'jaheka-presupuestos-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request)
+                  .then((res) => {
+                    const clone = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone)).catch(() => {});
+                    return res;
+                  })
+                  .catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
         }
+      } catch (err) {
+        console.warn('PWA init info:', err);
+      }
+    }
 
-        function playBubbleSound(freq = 600) {
-            if (!soundEnabled) return;
-            try {
-                const ctx = getAudioContext();
-                if (!ctx) return;
-                
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                
-                osc.type = 'sine';
-                // Pitch slide gives bubbly effect
-                osc.frequency.setValueAtTime(freq, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(freq * 1.8, ctx.currentTime + 0.12);
-                
-                gain.gain.setValueAtTime(0.18, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-                
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                
-                osc.start();
-                osc.stop(ctx.currentTime + 0.13);
-            } catch (e) {
-                console.warn('Audio not allowed yet', e);
-            }
-        }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      const label = document.getElementById('pwa-status-label');
+      if (btn && label) {
+        btn.classList.remove('hidden');
+        label.textContent = 'Instalar App';
+      }
+    });
 
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            const onIcon = document.getElementById('sound-icon-on');
-            const offIcon = document.getElementById('sound-icon-off');
-            const text = document.getElementById('sound-text');
-            
-            if (soundEnabled) {
-                onIcon.classList.remove('hidden');
-                offIcon.classList.add('hidden');
-                text.textContent = 'Pop Sound';
-                playBubbleSound(700);
-            } else {
-                onIcon.classList.add('hidden');
-                offIcon.classList.remove('hidden');
-                text.textContent = 'Silencio';
-            }
-        }
-
-        // Countdown Logic (Target: Nov 15, 16:00 hs)
-        function updateCountdown() {
-            const now = new Date();
-            let targetYear = now.getFullYear();
-            let targetDate = new Date(targetYear, 10, 15, 16, 0, 0); // Month 10 is November
-
-            // If date has passed this year, point to next year
-            if (now.getTime() > targetDate.getTime()) {
-                targetDate = new Date(targetYear + 1, 10, 15, 16, 0, 0);
-            }
-
-            const diff = targetDate.getTime() - now.getTime();
-
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
-            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
-            document.getElementById('cd-mins').textContent = String(minutes).padStart(2, '0');
-            document.getElementById('cd-secs').textContent = String(seconds).padStart(2, '0');
-        }
-        setInterval(updateCountdown, 1000);
-        updateCountdown();
-
-        // RSVP Handler: Creates custom pre-filled WhatsApp message
-        function handleRSVP(e) {
-            e.preventDefault();
-            playBubbleSound(850);
-
-            const name = document.getElementById('guest-name').value.trim();
-            const attending = document.getElementById('guest-attending').value;
-            const count = document.getElementById('guest-count').value;
-            const message = document.getElementById('guest-message').value.trim();
-
-            const isAttending = attending === 'si';
-            
-            let text = `¡Hola! 👋 `;
-            if (isAttending) {
-                text += `Confirmo con mucha alegría mi asistencia al Cumple Nº 5 de *Danna Magali* 🧜‍♀️✨\n\n`;
-                text += `👤 *Nombre:* ${name}\n`;
-                text += `👥 *Total de asistentes:* ${count}\n`;
-            } else {
-                text += `Muchas gracias por la invitación al cumple de *Danna Magali*, con mucha pena no podré asistir en esta ocasión.\n\n`;
-                text += `👤 *Nombre:* ${name}\n`;
-            }
-
-            if (message) {
-                text += `💌 *Mensaje:* "${message}"\n`;
-            }
-
-            text += `\n¡Gracias y nos vemos pronto!`;
-
-            const phone = "595975793877";
-            const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-
-            window.open(url, '_blank');
-        }
-
-        // Calendar Invite generator (.ics download)
-        function downloadCalendarInvite() {
-            playBubbleSound(750);
-            const now = new Date();
-            let year = now.getFullYear();
-            // If Nov 15 already passed this year, schedule next year
-            if (now.getMonth() > 10 || (now.getMonth() === 10 && now.getDate() > 15)) {
-                year++;
-            }
-
-            const startDate = `${year}1115T190000Z`; // 16:00 Paraguay Time (UTC-3) = 19:00Z
-            const endDate = `${year}1115T230000Z`;
-
-            const icsData = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//Danna Magali//Cumple 5//ES',
-                'CALSCALE:GREGORIAN',
-                'METHOD:PUBLISH',
-                'BEGIN:VEVENT',
-                `DTSTART:${startDate}`,
-                `DTEND:${endDate}`,
-                'SUMMARY:Cumple Nº 5 de Danna Magali 🧜‍♀️✨',
-                'DESCRIPTION:¡Aventura bajo el mar! Festejamos los 5 añitos de Danna Magali en la Quinta de mis abuelos.',
-                'LOCATION:Quinta de mis abuelos, Km 9 Acaray, Ciudad del Este',
-                'STATUS:CONFIRMED',
-                'END:VEVENT',
-                'END:VCALENDAR'
-            ].join('\r\n');
-
-            const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
-            const link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob);
-            link.setAttribute('download', `Cumple_Danna_Magali_5.ics`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-
-        // Floating interactive bubbles on background canvas
-        const canvas = document.getElementById('bubble-canvas');
-        const ctx = canvas.getContext('2d');
-        let bubbles = [];
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        class Bubble {
-            constructor() {
-                this.reset();
-                this.y = Math.random() * canvas.height;
-            }
-
-            reset() {
-                this.x = Math.random() * canvas.width;
-                this.y = canvas.height + Math.random() * 80;
-                this.radius = Math.random() * 12 + 6;
-                this.speed = Math.random() * 0.7 + 0.3;
-                this.swaySpeed = Math.random() * 0.02 + 0.01;
-                this.swayAmp = Math.random() * 25 + 10;
-                this.initialX = this.x;
-                this.phase = Math.random() * Math.PI * 2;
-                this.opacity = Math.random() * 0.35 + 0.15;
-            }
-
-            update() {
-                this.y -= this.speed;
-                this.phase += this.swaySpeed;
-                this.x = this.initialX + Math.sin(this.phase) * this.swayAmp;
-
-                if (this.y < -30) {
-                    this.reset();
-                }
-            }
-
-            draw() {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-
-                // Bubble gradient highlight
-                const grad = ctx.createRadialGradient(
-                    this.x - this.radius * 0.3,
-                    this.y - this.radius * 0.3,
-                    this.radius * 0.1,
-                    this.x,
-                    this.y,
-                    this.radius
-                );
-                grad.addColorStop(0, `rgba(255, 255, 255, ${this.opacity + 0.3})`);
-                grad.addColorStop(0.6, `rgba(186, 230, 253, ${this.opacity * 0.5})`);
-                grad.addColorStop(1, `rgba(125, 211, 252, ${this.opacity * 0.15})`);
-
-                ctx.fillStyle = grad;
-                ctx.fill();
-
-                // Crisp border highlight
-                ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity * 0.8})`;
-                ctx.lineWidth = 1;
-                ctx.stroke();
-
-                // Shiny specular reflection spot
-                ctx.beginPath();
-                ctx.arc(
-                    this.x - this.radius * 0.35,
-                    this.y - this.radius * 0.35,
-                    this.radius * 0.22,
-                    0,
-                    Math.PI * 2
-                );
-                ctx.fillStyle = `rgba(255, 255, 255, 0.75)`;
-                ctx.fill();
-
-                ctx.restore();
-            }
-        }
-
-        // Initialize bubble particles
-        for (let i = 0; i < 28; i++) {
-            bubbles.push(new Bubble());
-        }
-
-        // High Resolution Image Loader & Fallback Chain
-        let fallbackIndex = 0;
-        const hdCandidates = [
-            'https://lh3.googleusercontent.com/d/1KkqW2s_4R8yDOKWMLCuwJP9o__tSqbim=s0',
-            'https://drive.google.com/uc?export=view&id=1KkqW2s_4R8yDOKWMLCuwJP9o__tSqbim',
-            'https://lh3.googleusercontent.com/d/1KkqW2s_4R8yDOKWMLCuwJP9o__tSqbim=w1200-h1200',
-            'https://i.ibb.co/k2L5zFG0/1793720077445.jpg'
-        ];
-
-        function handleImgError(img) {
-            fallbackIndex++;
-            if (fallbackIndex < hdCandidates.length) {
-                img.src = hdCandidates[fallbackIndex];
-            }
-        }
-
-        function animateBubbles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let b of bubbles) {
-                b.update();
-                b.draw();
-            }
-            requestAnimationFrame(animateBubbles);
-        }
-        animateBubbles();
-
-        // Tap on screen to pop interactive mini bubbles
-        window.addEventListener('click', (e) => {
-            // Only trigger if click wasn't directly on an input or select
-            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') {
-                playBubbleSound(450 + Math.random() * 400);
-            }
+    function handleInstallPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          document.getElementById('pwa-status-label').textContent = 'App Lista';
         });
-    </script>
+      } else {
+        showToast('Para instalar en tu celular o PC: abre el menú del navegador y elige "Agregar a pantalla de inicio" o "Instalar aplicación".', 'info');
+      }
+    }
+
+    /*************************************************************************
+     * 2. CATÁLOGO TÉCNICO DE JAHEKÁ SOLUCIONES
+     *************************************************************************/
+    const CATEGORIES = [
+      'Iluminación Técnica y Arquitectónica',
+      'Canalización y Cableado',
+      'Tableros y Protecciones',
+      'Potencia Industrial',
+      'Domótica y Automatización',
+      'Mano de Obra'
+    ];
+
+    const UNITS = ['un.', 'm', 'boca', 'gl.', 'juego', 'tablero', 'hs'];
+
+    const CATALOG_ITEMS = [
+      // Iluminación Técnica y Arquitectónica
+      { category: 'Iluminación Técnica y Arquitectónica', description: 'Boca de iluminación embutida LED (incluye cableado, caja y conexión)', unit: 'boca', pricePYG: 145000, priceUSD: 19 },
+      { category: 'Iluminación Técnica y Arquitectónica', description: 'Perfil de aluminio embutido/aplicar con tira LED 24V COB + fuente driver', unit: 'm', pricePYG: 185000, priceUSD: 24 },
+      { category: 'Iluminación Técnica y Arquitectónica', description: 'Spot dicroico LED arquitectónico direccionable antideslumbrante', unit: 'un.', pricePYG: 95000, priceUSD: 13 },
+      { category: 'Iluminación Técnica y Arquitectónica', description: 'Riel magnético embutido 48V con proyectores lineales y spots LED', unit: 'm', pricePYG: 420000, priceUSD: 55 },
+      { category: 'Iluminación Técnica y Arquitectónica', description: 'Reflector proyectores LED exterior IP65 100W luz neutra', unit: 'un.', pricePYG: 260000, priceUSD: 34 },
+
+      // Canalización y Cableado
+      { category: 'Canalización y Cableado', description: 'Tendido de cableado unipolar flexible 2.5 mm² antiflama (Fase, Neutro, Tierra)', unit: 'm', pricePYG: 18000, priceUSD: 2.5 },
+      { category: 'Canalización y Cableado', description: 'Tendido de cableado unipolar flexible 4.0 mm² para tomas especiales / AA', unit: 'm', pricePYG: 26000, priceUSD: 3.5 },
+      { category: 'Canalización y Cableado', description: 'Canalización con electroducto PVC rígido corrugado/liso 3/4" embutido', unit: 'm', pricePYG: 22000, priceUSD: 3 },
+      { category: 'Canalización y Cableado', description: 'Bandeja portacables galvanizada perforada 150x50mm con soportes', unit: 'm', pricePYG: 135000, priceUSD: 18 },
+      { category: 'Canalización y Cableado', description: 'Toma corriente doble 2P+T 10A/16A línea modular completa', unit: 'boca', pricePYG: 110000, priceUSD: 15 },
+
+      // Tableros y Protecciones
+      { category: 'Tableros y Protecciones', description: 'Tablero seccional embutido 24 módulos con peines de distribución y peinado', unit: 'tablero', pricePYG: 890000, priceUSD: 115 },
+      { category: 'Tableros y Protecciones', description: 'Interruptor Diferencial (Disyuntor) Tetrapolar 4x40A 30mA Clase A', unit: 'un.', pricePYG: 480000, priceUSD: 62 },
+      { category: 'Tableros y Protecciones', description: 'Llave Termomagnética Bipolar 2x16A / 2x20A curva C', unit: 'un.', pricePYG: 85000, priceUSD: 11 },
+      { category: 'Tableros y Protecciones', description: 'Protector contra sobretensiones transitorias (DPS) Clase II + relé de tensión', unit: 'un.', pricePYG: 520000, priceUSD: 68 },
+      { category: 'Tableros y Protecciones', description: 'Sistema de puesta a tierra con jabalina Copperweld 2.4m y cámara de inspección', unit: 'gl.', pricePYG: 650000, priceUSD: 85 },
+
+      // Potencia Industrial
+      { category: 'Potencia Industrial', description: 'Tablero metálico estanco IP65 trifásico con borneras de potencia y señalización', unit: 'tablero', pricePYG: 2450000, priceUSD: 320 },
+      { category: 'Potencia Industrial', description: 'Arranque directo / Estrella-Triángulo con contactor, relé térmico y pulsadores', unit: 'juego', pricePYG: 1150000, priceUSD: 150 },
+      { category: 'Potencia Industrial', description: 'Cable subterráneo tetrapolar 4x10 mm² XLPE/PVC (provisión y tendido)', unit: 'm', pricePYG: 145000, priceUSD: 19 },
+      { category: 'Potencia Industrial', description: 'Toma industrial trifásica 3P+N+T 32A IP67 de sobreponer', unit: 'un.', pricePYG: 240000, priceUSD: 32 },
+
+      // Domótica y Automatización
+      { category: 'Domótica y Automatización', description: 'Módulo actuador inteligente WiFi/Zigbee para control de circuitos de iluminación', unit: 'un.', pricePYG: 230000, priceUSD: 30 },
+      { category: 'Domótica y Automatización', description: 'Interruptor táctil inteligente de 3 canales vidrio templado + configuración', unit: 'un.', pricePYG: 310000, priceUSD: 40 },
+      { category: 'Domótica y Automatización', description: 'Controlador dimerizable DALI / 0-10V para escenas arquitectónicas', unit: 'un.', pricePYG: 680000, priceUSD: 88 },
+      { category: 'Domótica y Automatización', description: 'Programación de escenas, integración con app móvil y asistentes de voz', unit: 'gl.', pricePYG: 750000, priceUSD: 98 },
+
+      // Mano de Obra
+      { category: 'Mano de Obra', description: 'Mano de obra técnica especializada por punto eléctrico / boca instalada', unit: 'boca', pricePYG: 95000, priceUSD: 12.5 },
+      { category: 'Mano de Obra', description: 'Servicio técnico de montaje, conexionado y certificación de tablero eléctrico', unit: 'gl.', pricePYG: 850000, priceUSD: 110 },
+      { category: 'Mano de Obra', description: 'Relevamiento técnico, medición de cargas y termografía preventiva', unit: 'gl.', pricePYG: 550000, priceUSD: 72 }
+    ];
+
+    /*************************************************************************
+     * 3. ESTADO DE LA APLICACIÓN Y ALMACENAMIENTO LOCAL
+     *************************************************************************/
+    const STORAGE_KEYS = {
+      CURRENT: 'jaheka_current_quote_v1',
+      SAVED: 'jaheka_saved_quotes_v1',
+      COMPANY: 'jaheka_company_info_v1',
+      COUNTER: 'jaheka_quote_counter_v1'
+    };
+
+    let companyInfo = {
+      ruc: '5007901-8',
+      phone: '0981 973 106',
+      city: 'Ciudad del Este, Paraguay',
+      email: 'contacto@jahekasoluciones.com.py'
+    };
+
+    let quoteState = {
+      id: Date.now().toString(),
+      number: '0001',
+      date: new Date().toISOString().split('T')[0],
+      validity: 15,
+      currency: 'PYG', // 'PYG' o 'USD'
+      clientName: '',
+      clientRuc: '',
+      clientPhone: '',
+      clientAddress: '',
+      projectTitle: 'Instalación de iluminación técnica, canalización y tableros eléctricos',
+      groupByCategory: true,
+      discountType: 'percent',
+      discountValue: 0,
+      taxMode: 'included',
+      paymentTerms: '50% anticipo para inicio de obra y 50% contra entrega conforme.',
+      notes: '• Incluye pruebas de aislamiento, balanceo de fases y verificación de protecciones.\n• Garantía escrita de 12 meses sobre la mano de obra ejecutada.\n• Plazo estimado de ejecución a coordinar tras aprobación.',
+      items: [
+        {
+          id: 'item-1',
+          category: 'Iluminación Técnica y Arquitectónica',
+          description: 'Boca de iluminación embutida LED (incluye cableado, caja y conexión)',
+          unit: 'boca',
+          qty: 12,
+          unitPrice: 145000
+        },
+        {
+          id: 'item-2',
+          category: 'Iluminación Técnica y Arquitectónica',
+          description: 'Perfil de aluminio embutido con tira LED 24V COB + fuente driver',
+          unit: 'm',
+          qty: 8,
+          unitPrice: 185000
+        },
+        {
+          id: 'item-3',
+          category: 'Tableros y Protecciones',
+          description: 'Tablero seccional embutido 24 módulos con peines de distribución y peinado',
+          unit: 'tablero',
+          qty: 1,
+          unitPrice: 890000
+        }
+      ]
+    };
+
+    /*************************************************************************
+     * 4. FORMATEO DE MONEDA (PYG SIN DECIMALES / USD CON 2 DECIMALES)
+     *************************************************************************/
+    function formatMoney(amount, currency = quoteState.currency) {
+      const num = Number(amount) || 0;
+      if (currency === 'PYG') {
+        const rounded = Math.round(num);
+        return 'Gs. ' + rounded.toLocaleString('es-PY');
+      } else {
+        return 'USD ' + num.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+    }
+
+    function formatDateES(isoDate) {
+      if (!isoDate) return '--/--/----';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    /*************************************************************************
+     * 5. SINCRONIZACIÓN DE ESTADO Y RENDERIZADO
+     *************************************************************************/
+    function loadInitialData() {
+      try {
+        const savedComp = localStorage.getItem(STORAGE_KEYS.COMPANY);
+        if (savedComp) companyInfo = { ...companyInfo, ...JSON.parse(savedComp) };
+
+        const savedCurrent = localStorage.getItem(STORAGE_KEYS.CURRENT);
+        if (savedCurrent) {
+          quoteState = { ...quoteState, ...JSON.parse(savedCurrent) };
+        } else {
+          const counter = parseInt(localStorage.getItem(STORAGE_KEYS.COUNTER) || '1', 10);
+          quoteState.number = String(counter).padStart(4, '0');
+        }
+      } catch (e) {
+        console.warn('Error leyendo localStorage:', e);
+      }
+
+      populateFormFromState();
+      populateCatalogFilter();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+      updateSavedCountBadge();
+    }
+
+    function populateFormFromState() {
+      document.getElementById('client-name').value = quoteState.clientName || '';
+      document.getElementById('client-ruc').value = quoteState.clientRuc || '';
+      document.getElementById('client-phone').value = quoteState.clientPhone || '';
+      document.getElementById('client-address').value = quoteState.clientAddress || '';
+      document.getElementById('project-title').value = quoteState.projectTitle || '';
+      document.getElementById('quote-number').value = quoteState.number || '0001';
+      document.getElementById('quote-date').value = quoteState.date || new Date().toISOString().split('T')[0];
+      document.getElementById('quote-validity').value = quoteState.validity || 15;
+      document.getElementById('quote-currency').value = quoteState.currency || 'PYG';
+      document.getElementById('group-by-category').checked = quoteState.groupByCategory !== false;
+      document.getElementById('discount-type').value = quoteState.discountType || 'percent';
+      document.getElementById('discount-value').value = quoteState.discountValue || 0;
+      document.getElementById('tax-mode').value = quoteState.taxMode || 'included';
+      document.getElementById('payment-terms').value = quoteState.paymentTerms || '';
+      document.getElementById('quote-notes').value = quoteState.notes || '';
+    }
+
+    function handleFormChange() {
+      quoteState.clientName = document.getElementById('client-name').value;
+      quoteState.clientRuc = document.getElementById('client-ruc').value;
+      quoteState.clientPhone = document.getElementById('client-phone').value;
+      quoteState.clientAddress = document.getElementById('client-address').value;
+      quoteState.projectTitle = document.getElementById('project-title').value;
+      quoteState.number = document.getElementById('quote-number').value;
+      quoteState.date = document.getElementById('quote-date').value;
+      quoteState.validity = parseInt(document.getElementById('quote-validity').value, 10) || 15;
+      quoteState.currency = document.getElementById('quote-currency').value;
+      quoteState.groupByCategory = document.getElementById('group-by-category').checked;
+      quoteState.discountType = document.getElementById('discount-type').value;
+      quoteState.discountValue = parseFloat(document.getElementById('discount-value').value) || 0;
+      quoteState.taxMode = document.getElementById('tax-mode').value;
+      quoteState.paymentTerms = document.getElementById('payment-terms').value;
+      quoteState.notes = document.getElementById('quote-notes').value;
+
+      persistCurrentQuote();
+      recalculateAndRenderPreview();
+    }
+
+    function handleCurrencyChange() {
+      quoteState.currency = document.getElementById('quote-currency').value;
+      persistCurrentQuote();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+      showToast(`Moneda cambiada a ${quoteState.currency === 'PYG' ? 'Guaraníes (Gs.)' : 'Dólares (USD)'}`, 'info');
+    }
+
+    function persistCurrentQuote() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CURRENT, JSON.stringify(quoteState));
+        const ind = document.getElementById('autosave-indicator');
+        if (ind) {
+          ind.textContent = 'Guardado';
+          setTimeout(() => { ind.textContent = 'Guardado automático'; }, 1200);
+        }
+      } catch (e) {}
+    }
+
+    /*************************************************************************
+     * 6. GESTIÓN DE ÍTEMS (AGREGAR, EDITAR, DUPLICAR, MOVER, ELIMINAR)
+     *************************************************************************/
+    function renderItemsEditor() {
+      const container = document.getElementById('items-editor-list');
+      if (!quoteState.items.length) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+            <p class="text-sm font-semibold text-brand-navy">Aún no hay ítems en este presupuesto</p>
+            <p class="text-xs text-brand-slate mt-1">Usa el <strong>Catálogo Rápido</strong> o agrega un <strong>Ítem Libre</strong> para empezar.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = quoteState.items.map((item, idx) => {
+        const rowSubtotal = (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
+        const categoryOptions = CATEGORIES.map(cat =>
+          `<option value="${cat}" ${item.category === cat ? 'selected' : ''}>${cat}</option>`
+        ).join('');
+        const unitOptions = UNITS.map(u =>
+          `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`
+        ).join('');
+
+        return `
+          <div class="bg-slate-50/90 hover:bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 transition group">
+            <!-- Fila Superior: Número, Categoría y Botones de Acción -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                <span class="w-6 h-6 rounded-lg bg-brand-navy text-white font-display font-bold text-xs flex items-center justify-center flex-shrink-0">
+                  ${idx + 1}
+                </span>
+                <select onchange="updateItemField(${idx}, 'category', this.value)" class="text-xs font-semibold text-brand-electric bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-brand-electric max-w-full truncate">
+                  ${categoryOptions}
+                </select>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button onclick="moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-navy hover:bg-white disabled:opacity-30 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                </button>
+                <button onclick="moveItem(${idx}, 1)" ${idx === quoteState.items.length - 1 ? 'disabled' : ''} title="Bajar" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-navy hover:bg-white disabled:opacity-30 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <button onclick="duplicateItem(${idx})" title="Duplicar ítem" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-electric hover:bg-white transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </button>
+                <button onclick="removeItem(${idx})" title="Eliminar ítem" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Descripción -->
+            <div class="mb-2.5">
+              <input type="text" value="${escapeHtml(item.description)}" placeholder="Descripción del material, luminaria o trabajo eléctrico..." oninput="updateItemField(${idx}, 'description', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-brand-navy focus:outline-none focus:border-brand-electric focus:ring-2 focus:ring-sky-500/20" />
+            </div>
+
+            <!-- Cantidad, Unidad, Precio Unitario y Subtotal -->
+            <div class="grid grid-cols-12 gap-2 items-end">
+              <div class="col-span-3 sm:col-span-2">
+                <label class="block text-[10px] font-semibold text-brand-slate mb-0.5">Unidad</label>
+                <select onchange="updateItemField(${idx}, 'unit', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-xs sm:text-sm focus:outline-none focus:border-brand-electric">
+                  ${unitOptions}
+                </select>
+              </div>
+
+              <div class="col-span-4 sm:col-span-3">
+                <label class="block text-[10px] font-semibold text-brand-slate mb-0.5">Cantidad</label>
+                <input type="number" value="${item.qty}" min="0" step="any" oninput="updateItemField(${idx}, 'qty', parseFloat(this.value) || 0)" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-electric" />
+              </div>
+
+              <div class="col-span-5 sm:col-span-4">
+                <label class="block text-[10px] font-semibold text-brand-slate mb-0.5">Precio Unit. (${quoteState.currency === 'PYG' ? 'Gs.' : 'USD'})</label>
+                <input type="number" value="${item.unitPrice}" min="0" step="any" oninput="updateItemField(${idx}, 'unitPrice', parseFloat(this.value) || 0)" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-electric" />
+              </div>
+
+              <div class="col-span-12 sm:col-span-3 bg-white border border-slate-200 rounded-xl px-3 py-1.5 flex sm:block items-center justify-between text-right">
+                <span class="block text-[10px] font-semibold text-brand-slate">Subtotal</span>
+                <span id="item-row-sub-${idx}" class="font-display font-bold text-xs sm:text-sm text-brand-electric">
+                  ${formatMoney(rowSubtotal)}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateItemField(idx, field, value) {
+      if (!quoteState.items[idx]) return;
+      quoteState.items[idx][field] = value;
+
+      if (field === 'qty' || field === 'unitPrice') {
+        const sub = (Number(quoteState.items[idx].qty) || 0) * (Number(quoteState.items[idx].unitPrice) || 0);
+        const el = document.getElementById(`item-row-sub-${idx}`);
+        if (el) el.textContent = formatMoney(sub);
+      }
+
+      persistCurrentQuote();
+      recalculateAndRenderPreview();
+    }
+
+    function addBlankItem() {
+      quoteState.items.push({
+        id: 'item-' + Date.now() + Math.random().toString(36).slice(2, 6),
+        category: 'Iluminación Técnica y Arquitectónica',
+        description: '',
+        unit: 'un.',
+        qty: 1,
+        unitPrice: 0
+      });
+      persistCurrentQuote();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+    }
+
+    function addCatalogItem(catIndex) {
+      const catItem = CATALOG_ITEMS[catIndex];
+      if (!catItem) return;
+      const price = quoteState.currency === 'PYG' ? catItem.pricePYG : catItem.priceUSD;
+
+      quoteState.items.push({
+        id: 'item-' + Date.now() + Math.random().toString(36).slice(2, 6),
+        category: catItem.category,
+        description: catItem.description,
+        unit: catItem.unit,
+        qty: 1,
+        unitPrice: price
+      });
+
+      persistCurrentQuote();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+      showToast('Ítem agregado al presupuesto', 'success');
+    }
+
+    function duplicateItem(idx) {
+      const orig = quoteState.items[idx];
+      if (!orig) return;
+      const copy = { ...orig, id: 'item-' + Date.now() };
+      quoteState.items.splice(idx + 1, 0, copy);
+      persistCurrentQuote();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+    }
+
+    function moveItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= quoteState.items.length) return;
+      const temp = quoteState.items[idx];
+      quoteState.items[idx] = quoteState.items[target];
+      quoteState.items[target] = temp;
+      persistCurrentQuote();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+    }
+
+    function removeItem(idx) {
+      quoteState.items.splice(idx, 1);
+      persistCurrentQuote();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+    }
+
+    /*************************************************************************
+     * 7. CÁLCULO FINANCIERO Y RENDERIZADO DE VISTA PREVIA A4
+     *************************************************************************/
+    function recalculateAndRenderPreview() {
+      // 1. Calcular Subtotal
+      const subtotal = quoteState.items.reduce((acc, item) => {
+        return acc + ((Number(item.qty) || 0) * (Number(item.unitPrice) || 0));
+      }, 0);
+
+      // 2. Calcular Descuento
+      let discountAmount = 0;
+      const discVal = Number(quoteState.discountValue) || 0;
+      if (discVal > 0) {
+        if (quoteState.discountType === 'percent') {
+          discountAmount = subtotal * (Math.min(discVal, 100) / 100);
+        } else {
+          discountAmount = Math.min(discVal, subtotal);
+        }
+      }
+
+      const afterDiscount = Math.max(0, subtotal - discountAmount);
+
+      // 3. Calcular IVA y Total General
+      let taxAmount = 0;
+      let total = afterDiscount;
+      let taxLabel = '';
+
+      if (quoteState.taxMode === 'included') {
+        taxAmount = afterDiscount / 11; // IVA 10% incluido en Paraguay (Total / 11)
+        taxLabel = 'IVA (10% incluido):';
+        total = afterDiscount;
+      } else if (quoteState.taxMode === 'add10') {
+        taxAmount = afterDiscount * 0.10;
+        taxLabel = 'IVA (10%):';
+        total = afterDiscount + taxAmount;
+      } else {
+        taxAmount = 0;
+        taxLabel = 'IVA (Exento):';
+        total = afterDiscount;
+      }
+
+      // Actualizar panel de totales en editor
+      document.getElementById('header-quote-number').textContent = `N° ${quoteState.number || '0001'}`;
+      document.getElementById('calc-subtotal').textContent = formatMoney(subtotal);
+      document.getElementById('tax-detail-label').textContent = taxLabel;
+      document.getElementById('calc-tax').textContent = formatMoney(taxAmount);
+      document.getElementById('calc-total').textContent = formatMoney(total);
+
+      // Actualizar cabecera y cliente en hoja A4
+      document.getElementById('pdf-company-meta').textContent =
+        `RUC: ${companyInfo.ruc} • ${companyInfo.city} • Tel: ${companyInfo.phone}`;
+      document.getElementById('pdf-footer-contact').textContent =
+        `${companyInfo.city} • Tel: ${companyInfo.phone}`;
+
+      document.getElementById('pdf-quote-number').textContent = `N° ${quoteState.number || '0001'}`;
+      document.getElementById('pdf-quote-date').textContent = formatDateES(quoteState.date);
+      document.getElementById('pdf-quote-validity').textContent = `${quoteState.validity || 15} días`;
+
+      document.getElementById('pdf-client-name').textContent = quoteState.clientName.trim() || 'Cliente a confirmar';
+      document.getElementById('pdf-client-ruc').textContent = quoteState.clientRuc.trim() ? `RUC / CI: ${quoteState.clientRuc}` : 'RUC / CI: —';
+      document.getElementById('pdf-client-address').textContent = quoteState.clientAddress.trim() || 'Ubicación a confirmar';
+      document.getElementById('pdf-client-phone').textContent = quoteState.clientPhone.trim() ? `Tel: ${quoteState.clientPhone}` : 'Tel: —';
+      document.getElementById('pdf-project-title').textContent = quoteState.projectTitle.trim() || 'Servicios e Instalaciones Eléctricas';
+
+      // Renderizar tabla de ítems en hoja A4
+      const tbody = document.getElementById('pdf-items-tbody');
+      if (!quoteState.items.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 text-center text-slate-400 italic">
+              Sin ítems cargados en el presupuesto.
+            </td>
+          </tr>
+        `;
+      } else if (quoteState.groupByCategory) {
+        // Agrupado por categoría manteniendo orden de aparición
+        const groups = {};
+        const groupOrder = [];
+        quoteState.items.forEach((item) => {
+          const cat = item.category || 'Servicios Generales';
+          if (!groups[cat]) {
+            groups[cat] = [];
+            groupOrder.push(cat);
+          }
+          groups[cat].push(item);
+        });
+
+        let counter = 1;
+        let html = '';
+        groupOrder.forEach((cat) => {
+          const catItems = groups[cat];
+          const catSubtotal = catItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.unitPrice) || 0)), 0);
+
+          html += `
+            <tr class="bg-sky-50/90 border-t border-b border-sky-200/80">
+              <td colspan="5" class="py-1.5 px-2.5 font-display font-bold text-[10px] uppercase tracking-wider text-brand-navy">
+                ▸ ${escapeHtml(cat)}
+              </td>
+              <td class="py-1.5 px-2.5 text-right font-display font-bold text-[10px] text-brand-electric">
+                ${formatMoney(catSubtotal)}
+              </td>
+            </tr>
+          `;
+
+          catItems.forEach((item) => {
+            const sub = (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
+            html += `
+              <tr class="hover:bg-slate-50/60">
+                <td class="py-2 px-2.5 text-center text-brand-slate font-medium">${counter++}</td>
+                <td class="py-2 px-2.5 text-brand-navy font-medium">${escapeHtml(item.description || 'Ítem sin descripción')}</td>
+                <td class="py-2 px-2 text-center text-brand-slate">${escapeHtml(item.unit)}</td>
+                <td class="py-2 px-2 text-right font-medium">${item.qty}</td>
+                <td class="py-2 px-2.5 text-right text-brand-slate">${formatMoney(item.unitPrice)}</td>
+                <td class="py-2 px-2.5 text-right font-semibold text-brand-navy">${formatMoney(sub)}</td>
+              </tr>
+            `;
+          });
+        });
+        tbody.innerHTML = html;
+      } else {
+        // Lista corrida sin agrupar
+        tbody.innerHTML = quoteState.items.map((item, i) => {
+          const sub = (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
+          return `
+            <tr>
+              <td class="py-2 px-2.5 text-center text-brand-slate font-medium">${i + 1}</td>
+              <td class="py-2 px-2.5">
+                <span class="block text-brand-navy font-medium">${escapeHtml(item.description || 'Ítem sin descripción')}</span>
+                <span class="block text-[9px] text-brand-electric">${escapeHtml(item.category)}</span>
+              </td>
+              <td class="py-2 px-2 text-center text-brand-slate">${escapeHtml(item.unit)}</td>
+              <td class="py-2 px-2 text-right font-medium">${item.qty}</td>
+              <td class="py-2 px-2.5 text-right text-brand-slate">${formatMoney(item.unitPrice)}</td>
+              <td class="py-2 px-2.5 text-right font-semibold text-brand-navy">${formatMoney(sub)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Totales y notas en hoja A4
+      document.getElementById('pdf-subtotal').textContent = formatMoney(subtotal);
+
+      const discRow = document.getElementById('pdf-discount-row');
+      if (discountAmount > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('pdf-discount-label').textContent =
+          quoteState.discountType === 'percent' ? `Descuento (${discVal}%):` : 'Descuento:';
+        document.getElementById('pdf-discount').textContent = `- ${formatMoney(discountAmount)}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+
+      const taxRow = document.getElementById('pdf-tax-row');
+      if (quoteState.taxMode === 'exempt') {
+        taxRow.classList.add('hidden');
+      } else {
+        taxRow.classList.remove('hidden');
+        document.getElementById('pdf-tax-label').textContent = taxLabel;
+        document.getElementById('pdf-tax').textContent = formatMoney(taxAmount);
+      }
+
+      document.getElementById('pdf-total').textContent = formatMoney(total);
+      document.getElementById('pdf-payment-terms').textContent = quoteState.paymentTerms || 'A convenir.';
+      document.getElementById('pdf-quote-notes').textContent = quoteState.notes || '';
+    }
+
+    /*************************************************************************
+     * 8. CATÁLOGO RÁPIDO MODAL
+     *************************************************************************/
+    function populateCatalogFilter() {
+      const sel = document.getElementById('catalog-category-filter');
+      sel.innerHTML = '<option value="ALL">Todas las categorías</option>' +
+        CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function openCatalogModal() {
+      renderCatalogItems();
+      document.getElementById('catalog-modal').classList.remove('hidden');
+    }
+
+    function renderCatalogItems() {
+      const query = (document.getElementById('catalog-search').value || '').toLowerCase().trim();
+      const catFilter = document.getElementById('catalog-category-filter').value;
+      const list = document.getElementById('catalog-list');
+
+      const filtered = CATALOG_ITEMS.map((item, idx) => ({ ...item, origIndex: idx })).filter(item => {
+        const matchCat = catFilter === 'ALL' || item.category === catFilter;
+        const matchText = !query || item.description.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="col-span-2 text-center py-8 text-sm text-brand-slate">No se encontraron ítems con ese filtro.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        const price = quoteState.currency === 'PYG' ? item.pricePYG : item.priceUSD;
+        return `
+          <div class="border border-slate-200 hover:border-brand-electric rounded-2xl p-3.5 flex flex-col justify-between bg-white hover:shadow-md transition">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-brand-electric bg-sky-50 px-2 py-0.5 rounded-md mb-1.5">
+                ${escapeHtml(item.category)}
+              </span>
+              <p class="text-xs sm:text-sm font-medium text-brand-navy leading-snug">${escapeHtml(item.description)}</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-display font-bold text-sm text-brand-navy">${formatMoney(price)}</span>
+                <span class="text-[11px] text-brand-slate">/ ${item.unit}</span>
+              </div>
+              <button onclick="addCatalogItem(${item.origIndex})" class="px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-brand-electric hover:bg-sky-500 text-white transition active:scale-95">
+                + Agregar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * 9. GUARDADO DE HISTORIAL, NUEVO PRESUPUESTO Y DATOS DE EMPRESA
+     *************************************************************************/
+    function getSavedQuotes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function updateSavedCountBadge() {
+      const list = getSavedQuotes();
+      document.getElementById('saved-count-badge').textContent = list.length;
+    }
+
+    function saveCurrentQuote(notify = false) {
+      const list = getSavedQuotes();
+      const idx = list.findIndex(q => q.id === quoteState.id);
+      const snapshot = {
+        ...JSON.parse(JSON.stringify(quoteState)),
+        updatedAt: new Date().toISOString()
+      };
+
+      if (idx >= 0) {
+        list[idx] = snapshot;
+      } else {
+        list.unshift(snapshot);
+      }
+
+      localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(list));
+      updateSavedCountBadge();
+      if (notify) {
+        showToast(`Presupuesto N° ${quoteState.number} guardado en el historial`, 'success');
+      }
+    }
+
+    function openSavedModal() {
+      const list = getSavedQuotes();
+      const container = document.getElementById('saved-quotes-list');
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-sm text-brand-slate">
+            No tienes presupuestos guardados todavía. Pulsa <strong>"Guardar"</strong> en la barra superior para archivar el presupuesto actual.
+          </div>
+        `;
+      } else {
+        container.innerHTML = list.map((q) => {
+          const sub = (q.items || []).reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.unitPrice) || 0)), 0);
+          return `
+            <div class="border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 hover:bg-white transition">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-bold text-xs bg-brand-navy text-white px-2 py-0.5 rounded-md">N° ${escapeHtml(q.number)}</span>
+                  <span class="font-display font-bold text-sm text-brand-navy">${escapeHtml(q.clientName || 'Sin cliente')}</span>
+                </div>
+                <p class="text-xs text-brand-slate mt-1">${escapeHtml(q.projectTitle || 'Presupuesto eléctrico')} • ${formatDateES(q.date)}</p>
+                <p class="text-xs font-bold text-brand-electric mt-1">Subtotal: ${formatMoney(sub, q.currency || 'PYG')} (${(q.items || []).length} ítems)</p>
+              </div>
+              <div class="flex items-center gap-1.5 self-end sm:self-center">
+                <button onclick="downloadSavedQuotePDF('${q.id}')" title="Descargar archivo PDF numerado" class="px-2.5 py-1.5 rounded-xl text-xs font-display font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  PDF
+                </button>
+                <button onclick="loadSavedQuote('${q.id}')" class="px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-brand-electric text-white hover:bg-sky-500">
+                  Abrir
+                </button>
+                <button onclick="duplicateSavedQuote('${q.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-brand-navy">
+                  Duplicar
+                </button>
+                <button onclick="deleteSavedQuote('${q.id}')" class="p-1.5 rounded-xl text-rose-600 hover:bg-rose-50" title="Eliminar">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('saved-modal').classList.remove('hidden');
+    }
+
+    function loadSavedQuote(id) {
+      const list = getSavedQuotes();
+      const found = list.find(q => q.id === id);
+      if (!found) return;
+      quoteState = JSON.parse(JSON.stringify(found));
+      persistCurrentQuote();
+      populateFormFromState();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+      closeModal('saved-modal');
+      showToast(`Presupuesto N° ${quoteState.number} cargado`, 'success');
+    }
+
+    function duplicateSavedQuote(id) {
+      const list = getSavedQuotes();
+      const found = list.find(q => q.id === id);
+      if (!found) return;
+      const nextNum = getNextQuoteNumber();
+      quoteState = {
+        ...JSON.parse(JSON.stringify(found)),
+        id: Date.now().toString(),
+        number: nextNum,
+        date: new Date().toISOString().split('T')[0]
+      };
+      persistCurrentQuote();
+      populateFormFromState();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+      closeModal('saved-modal');
+      showToast(`Presupuesto duplicado como N° ${nextNum}`, 'info');
+    }
+
+    function deleteSavedQuote(id) {
+      const list = getSavedQuotes().filter(q => q.id !== id);
+      localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(list));
+      updateSavedCountBadge();
+      openSavedModal();
+    }
+
+    function getNextQuoteNumber() {
+      const list = getSavedQuotes();
+      let maxNum = parseInt(quoteState.number, 10) || 0;
+      list.forEach(q => {
+        const n = parseInt(q.number, 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      });
+      const next = maxNum + 1;
+      localStorage.setItem(STORAGE_KEYS.COUNTER, String(next));
+      return String(next).padStart(4, '0');
+    }
+
+    function confirmNewQuote() {
+      openConfirm(
+        'Nuevo Presupuesto',
+        '¿Deseas iniciar un presupuesto en blanco con el siguiente número correlativo? (Puedes guardar el actual antes si lo necesitas).',
+        () => {
+          const nextNum = getNextQuoteNumber();
+          quoteState = {
+            id: Date.now().toString(),
+            number: nextNum,
+            date: new Date().toISOString().split('T')[0],
+            validity: 15,
+            currency: quoteState.currency || 'PYG',
+            clientName: '',
+            clientRuc: '',
+            clientPhone: '',
+            clientAddress: '',
+            projectTitle: '',
+            groupByCategory: true,
+            discountType: 'percent',
+            discountValue: 0,
+            taxMode: 'included',
+            paymentTerms: '50% anticipo para inicio de obra y 50% contra entrega conforme.',
+            notes: '• Incluye pruebas de aislamiento, balanceo de fases y verificación de protecciones.\n• Garantía escrita de 12 meses sobre la mano de obra ejecutada.\n• Plazo estimado de ejecución a coordinar tras aprobación.',
+            items: []
+          };
+          persistCurrentQuote();
+          populateFormFromState();
+          renderItemsEditor();
+          recalculateAndRenderPreview();
+          showToast(`Nuevo presupuesto N° ${nextNum} listo`, 'info');
+        }
+      );
+    }
+
+    function openCompanySettingsModal() {
+      document.getElementById('comp-ruc').value = companyInfo.ruc || '';
+      document.getElementById('comp-phone').value = companyInfo.phone || '';
+      document.getElementById('comp-city').value = companyInfo.city || '';
+      document.getElementById('comp-email').value = companyInfo.email || '';
+      document.getElementById('company-modal').classList.remove('hidden');
+    }
+
+    function saveCompanySettings() {
+      companyInfo.ruc = document.getElementById('comp-ruc').value.trim() || '5007901-8';
+      companyInfo.phone = document.getElementById('comp-phone').value.trim() || '0981 973 106';
+      companyInfo.city = document.getElementById('comp-city').value.trim() || 'Ciudad del Este, Paraguay';
+      companyInfo.email = document.getElementById('comp-email').value.trim() || 'contacto@jahekasoluciones.com.py';
+      localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(companyInfo));
+      recalculateAndRenderPreview();
+      closeModal('company-modal');
+      showToast('Datos de Jaheká Soluciones actualizados', 'success');
+    }
+
+    /*************************************************************************
+     * 10. EXPORTACIÓN A PDF NUMERADO (ARCHIVO DIRECTO / CARPETA / IMPRESIÓN)
+     *************************************************************************/
+    let linkedDirectoryHandle = null;
+
+    async function linkDeviceFolder() {
+      if (!('showDirectoryPicker' in window)) {
+        showToast('Tu navegador guarda automáticamente todos los PDFs numerados en la carpeta Descargas del teléfono.', 'info');
+        return;
+      }
+      try {
+        linkedDirectoryHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        const statusEl = document.getElementById('folder-link-status');
+        const btnEl = document.getElementById('btn-link-folder');
+        if (statusEl) {
+          statusEl.innerHTML = `Carpeta vinculada: <strong>${escapeHtml(linkedDirectoryHandle.name)}</strong> (los PDFs numerados se guardarán directo allí).`;
+        }
+        if (btnEl) {
+          btnEl.textContent = 'Carpeta Activa ✓';
+        }
+        showToast(`Carpeta "${linkedDirectoryHandle.name}" conectada como bibliorato`, 'success');
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Los PDFs se guardarán en la carpeta Descargas del dispositivo.', 'info');
+        }
+      }
+    }
+
+    function buildPdfFilename(q = quoteState) {
+      const num = String(q.number || '0001').padStart(4, '0');
+      const cleanClient = (q.clientName || 'Cliente')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9\s_-]/g, '')
+        .trim()
+        .replace(/\s+/g, '_');
+      return `Presupuesto_${num}_Jaheka_Soluciones_${cleanClient || 'Cliente'}.pdf`;
+    }
+
+    async function downloadDirectPDF() {
+      // 1. Archivar automáticamente en el bibliorato localStorage
+      saveCurrentQuote(false);
+
+      const element = document.getElementById('a4-document');
+      const filename = buildPdfFilename(quoteState);
+
+      if (typeof html2pdf === 'undefined') {
+        exportToPDF();
+        return;
+      }
+
+      showToast(`Generando ${filename}...`, 'info');
+
+      // Asegurar que la vista previa sea visible temporalmente si estamos en móvil
+      const previewPanel = document.getElementById('preview-panel');
+      const wasHidden = previewPanel.classList.contains('hidden');
+      if (wasHidden) previewPanel.classList.remove('hidden');
+
+      try {
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FFFFFF' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        if (linkedDirectoryHandle) {
+          const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
+          const fileHandle = await linkedDirectoryHandle.getFileHandle(filename, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(pdfBlob);
+          await writable.close();
+          showToast(`Guardado en carpeta "${linkedDirectoryHandle.name}": ${filename}`, 'success');
+        } else {
+          await html2pdf().set(opt).from(element).save();
+          showToast(`PDF descargado y archivado: ${filename}`, 'success');
+        }
+      } catch (err) {
+        console.warn('Fallback a impresión nativa:', err);
+        exportToPDF();
+      } finally {
+        if (wasHidden && window.innerWidth < 1024) {
+          previewPanel.classList.add('hidden');
+        }
+      }
+    }
+
+    function downloadSavedQuotePDF(id) {
+      const list = getSavedQuotes();
+      const found = list.find(q => q.id === id);
+      if (!found) return;
+      quoteState = JSON.parse(JSON.stringify(found));
+      persistCurrentQuote();
+      populateFormFromState();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+      closeModal('saved-modal');
+      setTimeout(() => downloadDirectPDF(), 150);
+    }
+
+    function exportToPDF() {
+      // Guardar automáticamente antes de imprimir
+      saveCurrentQuote(false);
+
+      // Ajustar título del documento para que al guardar como PDF tenga un nombre limpio
+      const originalTitle = document.title;
+      document.title = buildPdfFilename(quoteState).replace(/\.pdf$/i, '');
+
+      window.print();
+
+      setTimeout(() => {
+        document.title = originalTitle;
+      }, 1000);
+    }
+
+    function switchView(mode) {
+      const editor = document.getElementById('editor-panel');
+      const preview = document.getElementById('preview-panel');
+      const tabEdit = document.getElementById('tab-edit');
+      const tabPreview = document.getElementById('tab-preview');
+
+      if (mode === 'edit') {
+        editor.classList.remove('hidden');
+        preview.classList.add('hidden', 'lg:block');
+        tabEdit.className = 'tab-btn flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-brand-electric text-white shadow';
+        tabPreview.className = 'tab-btn flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-white';
+      } else {
+        editor.classList.add('hidden', 'lg:block');
+        preview.classList.remove('hidden');
+        tabPreview.className = 'tab-btn flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-brand-electric text-white shadow';
+        tabEdit.className = 'tab-btn flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-white';
+      }
+    }
+
+    /*************************************************************************
+     * 11. UTILIDADES UI (MODALES, TOASTS Y ESCAPE HTML)
+     *************************************************************************/
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const btn = document.getElementById('confirm-ok-btn');
+      btn.onclick = () => {
+        closeModal('confirm-modal');
+        onConfirm();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-brand-navy border-emerald-400' : 'bg-brand-navy border-brand-cyan';
+      toast.className = `${bg} text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border-l-4 max-w-xs transition-all transform translate-y-2 opacity-0`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Inicializar al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      loadInitialData();
+      // En móviles, iniciar mostrando el editor primero
+      if (window.innerWidth < 1024) {
+        switchView('edit');
+      }
+    });
+  </script>
 </body>
 </html>
