@@ -14,8 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- html2pdf.js para descarga directa de archivo PDF numerado al teléfono / carpeta -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- jsPDF + jsPDF-AutoTable para generación vectorial nativa en hoja A4 real -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -659,9 +660,15 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
-        <button onclick="exportBackupJSON()" class="text-xs font-semibold text-brand-electric hover:underline">
-          Descargar copia completa del bibliorato (.json)
-        </button>
+        <div class="flex items-center gap-3">
+          <button onclick="exportBackupJSON()" class="text-xs font-semibold text-brand-electric hover:underline">
+            Descargar respaldo (.json)
+          </button>
+          <label class="text-xs font-semibold text-brand-slate hover:text-brand-navy cursor-pointer hover:underline">
+            Restaurar respaldo
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
         <button onclick="closeModal('saved-modal')" class="px-4 py-2 rounded-xl text-xs font-display font-bold bg-brand-navy text-white hover:bg-slate-800">
           Cerrar
         </button>
@@ -1477,41 +1484,118 @@
       if (!list.length) {
         container.innerHTML = `
           <div class="text-center py-10 text-sm text-brand-slate">
-            No tienes presupuestos guardados todavía. Pulsa <strong>"Guardar"</strong> en la barra superior para archivar el presupuesto actual.
+            No tienes presupuestos guardados todavía. Pulsa <strong>"Archivar"</strong> o <strong>"Guardar PDF"</strong> en la barra superior para guardar el presupuesto actual.
           </div>
         `;
       } else {
-        container.innerHTML = list.map((q) => {
-          const sub = (q.items || []).reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.unitPrice) || 0)), 0);
-          return `
-            <div class="border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 hover:bg-white transition">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-display font-bold text-xs bg-brand-navy text-white px-2 py-0.5 rounded-md">N° ${escapeHtml(q.number)}</span>
-                  <span class="font-display font-bold text-sm text-brand-navy">${escapeHtml(q.clientName || 'Sin cliente')}</span>
-                </div>
-                <p class="text-xs text-brand-slate mt-1">${escapeHtml(q.projectTitle || 'Presupuesto eléctrico')} • ${formatDateES(q.date)}</p>
-                <p class="text-xs font-bold text-brand-electric mt-1">Subtotal: ${formatMoney(sub, q.currency || 'PYG')} (${(q.items || []).length} ítems)</p>
-              </div>
-              <div class="flex items-center gap-1.5 self-end sm:self-center">
-                <button onclick="downloadSavedQuotePDF('${q.id}')" title="Descargar archivo PDF numerado" class="px-2.5 py-1.5 rounded-xl text-xs font-display font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                  PDF
-                </button>
-                <button onclick="loadSavedQuote('${q.id}')" class="px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-brand-electric text-white hover:bg-sky-500">
-                  Abrir
-                </button>
-                <button onclick="duplicateSavedQuote('${q.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-brand-navy">
-                  Duplicar
-                </button>
-                <button onclick="deleteSavedQuote('${q.id}')" class="p-1.5 rounded-xl text-rose-600 hover:bg-rose-50" title="Eliminar">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
+        container.innerHTML = `
+          <div class="mb-2">
+            <input type="text" id="saved-search-input" placeholder="Buscar por N°, cliente o proyecto..." oninput="filterSavedQuotesList(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-brand-electric" />
+          </div>
+          <div id="saved-quotes-items-container" class="space-y-2.5">
+            ${renderSavedQuotesRows(list)}
+          </div>
+        `;
       }
+
+      document.getElementById('saved-modal').classList.remove('hidden');
+    }
+
+    function renderSavedQuotesRows(list) {
+      if (!list.length) {
+        return `<div class="text-center py-6 text-xs text-brand-slate">No se encontraron presupuestos con ese criterio.</div>`;
+      }
+      return list.map((q) => {
+        const sub = (q.items || []).reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.unitPrice) || 0)), 0);
+        return `
+          <div class="border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 hover:bg-white transition">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-xs bg-brand-navy text-white px-2 py-0.5 rounded-md">N° ${escapeHtml(q.number)}</span>
+                <span class="font-display font-bold text-sm text-brand-navy">${escapeHtml(q.clientName || 'Sin cliente')}</span>
+              </div>
+              <p class="text-xs text-brand-slate mt-1">${escapeHtml(q.projectTitle || 'Presupuesto eléctrico')} • ${formatDateES(q.date)}</p>
+              <p class="text-xs font-bold text-brand-electric mt-1">Subtotal: ${formatMoney(sub, q.currency || 'PYG')} (${(q.items || []).length} ítems)</p>
+            </div>
+            <div class="flex items-center gap-1.5 self-end sm:self-center">
+              <button onclick="downloadSavedQuotePDF('${q.id}')" title="Descargar archivo PDF numerado" class="px-2.5 py-1.5 rounded-xl text-xs font-display font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                PDF
+              </button>
+              <button onclick="loadSavedQuote('${q.id}')" class="px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-brand-electric text-white hover:bg-sky-500">
+                Abrir
+              </button>
+              <button onclick="duplicateSavedQuote('${q.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-brand-navy">
+                Duplicar
+              </button>
+              <button onclick="deleteSavedQuote('${q.id}')" class="p-1.5 rounded-xl text-rose-600 hover:bg-rose-50" title="Eliminar">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterSavedQuotesList(term) {
+      const qTerm = (term || '').toLowerCase().trim();
+      const list = getSavedQuotes().filter(q =>
+        !qTerm ||
+        String(q.number || '').toLowerCase().includes(qTerm) ||
+        String(q.clientName || '').toLowerCase().includes(qTerm) ||
+        String(q.projectTitle || '').toLowerCase().includes(qTerm)
+      );
+      const box = document.getElementById('saved-quotes-items-container');
+      if (box) box.innerHTML = renderSavedQuotesRows(list);
+    }
+
+    function exportBackupJSON() {
+      const list = getSavedQuotes();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        company: companyInfo,
+        quotes: list
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Bibliorato_Jaheka_Soluciones_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Copia de respaldo descargada (.json)', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedQuotes = Array.isArray(parsed) ? parsed : (parsed.quotes || []);
+          if (!Array.isArray(importedQuotes)) throw new Error('Formato inválido');
+
+          const existing = getSavedQuotes();
+          const map = new Map();
+          existing.forEach(q => map.set(q.id, q));
+          importedQuotes.forEach(q => {
+            if (q && q.id) map.set(q.id, q);
+          });
+          const merged = Array.from(map.values());
+          localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(merged));
+          updateSavedCountBadge();
+          openSavedModal();
+          showToast(`Se restauraron ${importedQuotes.length} presupuestos al bibliorato`, 'success');
+        } catch (err) {
+          showToast('No se pudo leer el archivo de respaldo JSON.', 'info');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
 
       document.getElementById('saved-modal').classList.remove('hidden');
     }
@@ -1621,7 +1705,7 @@
     }
 
     /*************************************************************************
-     * 10. EXPORTACIÓN A PDF NUMERADO (ARCHIVO DIRECTO / CARPETA / IMPRESIÓN)
+     * 10. EXPORTACIÓN VECTORIAL NATIVA A PDF A4 (jsPDF + AutoTable)
      *************************************************************************/
     let linkedDirectoryHandle = null;
 
@@ -1658,52 +1742,540 @@
       return `Presupuesto_${num}_Jaheka_Soluciones_${cleanClient || 'Cliente'}.pdf`;
     }
 
+    /**
+     * Dibuja un arco vectorial nativo en jsPDF mediante polilínea de alta precisión
+     */
+    function drawVectorArc(doc, cx, cy, r, startDeg, endDeg, lineWidth, colorRGB) {
+      doc.setDrawColor(colorRGB[0], colorRGB[1], colorRGB[2]);
+      doc.setLineWidth(lineWidth);
+      doc.setLineCap('round');
+      doc.setLineJoin('round');
+
+      const steps = 42;
+      const startRad = (startDeg * Math.PI) / 180;
+      const endRad = (endDeg * Math.PI) / 180;
+      const delta = (endRad - startRad) / steps;
+
+      let prevX = cx + r * Math.cos(startRad);
+      let prevY = cy + r * Math.sin(startRad);
+
+      for (let i = 1; i <= steps; i++) {
+        const angle = startRad + delta * i;
+        const nextX = cx + r * Math.cos(angle);
+        const nextY = cy + r * Math.sin(angle);
+        doc.line(prevX, prevY, nextX, nextY);
+        prevX = nextX;
+        prevY = nextY;
+      }
+    }
+
+    /**
+     * Dibuja el logotipo oficial de Jaheká Soluciones (Lupa + 3 ondas concéntricas con muesca)
+     * mediante primitivas vectoriales puras de jsPDF (nítido a cualquier zoom, sin CORS).
+     */
+    function drawJahekaLogoVector(doc, originX, originY, sizeMm) {
+      const scale = sizeMm / 120;
+      const electricBlue = [2, 132, 199]; // #0284C7
+      const cx = originX + 57 * scale;
+      const cy = originY + 57 * scale;
+      const strokeW = 6.5 * scale;
+
+      // 3 ondas concéntricas con muesca superior izquierda (-153° a -110°) y apertura en el mango (35° a 55°)
+      const radii = [44, 33, 22.5];
+      radii.forEach((r) => {
+        drawVectorArc(doc, cx, cy, r * scale, -110, 35, strokeW, electricBlue);
+        drawVectorArc(doc, cx, cy, r * scale, 55, 207, strokeW, electricBlue);
+      });
+
+      // Aro principal de la lupa
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(electricBlue[0], electricBlue[1], electricBlue[2]);
+      doc.setLineWidth(strokeW);
+      doc.circle(cx, cy, 14.5 * scale, 'FD');
+
+      // Reflejo curvo interior de la lente
+      drawVectorArc(doc, cx, cy, 8.8 * scale, -155, -88, 4.2 * scale, electricBlue);
+
+      // Cuello y mango redondeado de la lupa
+      doc.setDrawColor(electricBlue[0], electricBlue[1], electricBlue[2]);
+      doc.setLineCap('round');
+      doc.setLineWidth(6.5 * scale);
+      doc.line(
+        originX + 67.5 * scale,
+        originY + 67.5 * scale,
+        originX + 75.5 * scale,
+        originY + 75.5 * scale
+      );
+      doc.setLineWidth(12.5 * scale);
+      doc.line(
+        originX + 76.5 * scale,
+        originY + 76.5 * scale,
+        originX + 93.5 * scale,
+        originY + 93.5 * scale
+      );
+    }
+
+    /**
+     * Genera el documento PDF A4 completo de forma vectorial nativa
+     */
+    function buildVectorPDF(q = quoteState) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+        compress: true
+      });
+
+      const pageWidth = doc.internal.pageSize.getWidth();   // 210 mm
+      const pageHeight = doc.internal.pageSize.getHeight(); // 297 mm
+      const marginX = 14;
+      const contentWidth = pageWidth - marginX * 2; // 182 mm
+
+      // Paleta oficial @jaheka_soluciones
+      const cNavy = [15, 23, 42];       // #0F172A
+      const cElectric = [2, 132, 199];  // #0284C7
+      const cCyan = [56, 189, 248];     // #38BDF8
+      const cSlate = [71, 85, 105];     // #475569
+      const cSurface = [248, 250, 252]; // #F8FAFC
+      const cSkyTint = [240, 249, 255]; // #F0F9FF
+      const cBorder = [203, 213, 225];  // #CBD5E1
+
+      // --- 1. ENCABEZADO CORPORATIVO ---
+      const headerTop = 13;
+      drawJahekaLogoVector(doc, marginX, headerTop, 21);
+
+      const textStartX = marginX + 24;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(20);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.text('Jaheká', textStartX, headerTop + 7.5);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(cElectric[0], cElectric[1], cElectric[2]);
+      doc.text('Soluciones', textStartX, headerTop + 13);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.2);
+      doc.setTextColor(cSlate[0], cSlate[1], cSlate[2]);
+      doc.text('ILUMINACIÓN TÉCNICA • POTENCIA INDUSTRIAL • DOMÓTICA', textStartX, headerTop + 17.5);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.8);
+      doc.setTextColor(cSlate[0], cSlate[1], cSlate[2]);
+      const metaLine = `RUC: ${companyInfo.ruc}  •  ${companyInfo.city}  •  Tel: ${companyInfo.phone}`;
+      doc.text(metaLine, textStartX, headerTop + 21.8);
+
+      // Caja derecha: Número de Presupuesto
+      const boxW = 54;
+      const boxH = 23.5;
+      const boxX = pageWidth - marginX - boxW;
+      doc.setFillColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.roundedRect(boxX, headerTop, boxW, boxH, 3, 3, 'F');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7);
+      doc.setTextColor(cCyan[0], cCyan[1], cCyan[2]);
+      doc.text('PRESUPUESTO TÉCNICO', boxX + boxW - 4, headerTop + 5.2, { align: 'right' });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13.5);
+      doc.setTextColor(255, 255, 255);
+      const numFormatted = String(q.number || '0001').padStart(4, '0');
+      doc.text(`N° ${numFormatted}`, boxX + boxW - 4, headerTop + 11.5, { align: 'right' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.8);
+      doc.setTextColor(226, 232, 240);
+      doc.text(`Fecha: ${formatDateES(q.date)}`, boxX + boxW - 4, headerTop + 16.5, { align: 'right' });
+      doc.text(`Validez: ${q.validity || 15} días`, boxX + boxW - 4, headerTop + 20.6, { align: 'right' });
+
+      // Línea divisoria principal
+      const dividerY = headerTop + 26.5;
+      doc.setDrawColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.setLineWidth(0.7);
+      doc.line(marginX, dividerY, pageWidth - marginX, dividerY);
+
+      // --- 2. BLOQUE DE DATOS DEL CLIENTE ---
+      const clientBoxY = dividerY + 4;
+      const projText = (q.projectTitle || 'Servicios e Instalaciones Eléctricas').trim();
+      const projLines = doc.splitTextToSize(`Referencia de Obra: ${projText}`, contentWidth - 8);
+      const clientBoxH = 21 + projLines.length * 4.2;
+
+      doc.setFillColor(cSurface[0], cSurface[1], cSurface[2]);
+      doc.setDrawColor(cBorder[0], cBorder[1], cBorder[2]);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(marginX, clientBoxY, contentWidth, clientBoxH, 2.5, 2.5, 'FD');
+
+      // Columna izquierda cliente
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7);
+      doc.setTextColor(cElectric[0], cElectric[1], cElectric[2]);
+      doc.text('PREPARADO PARA', marginX + 4, clientBoxY + 5);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      const clientDisplayName = (q.clientName || 'Cliente a confirmar').trim();
+      doc.text(clientDisplayName, marginX + 4, clientBoxY + 10.2);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      doc.setTextColor(cSlate[0], cSlate[1], cSlate[2]);
+      const clientRucText = (q.clientRuc || '').trim() ? `RUC / C.I.: ${q.clientRuc.trim()}` : 'RUC / C.I.: —';
+      doc.text(clientRucText, marginX + 4, clientBoxY + 14.8);
+
+      // Columna derecha ubicación/teléfono
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7);
+      doc.setTextColor(cElectric[0], cElectric[1], cElectric[2]);
+      doc.text('UBICACIÓN Y CONTACTO', pageWidth - marginX - 4, clientBoxY + 5, { align: 'right' });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      const addrText = (q.clientAddress || 'Ubicación a confirmar').trim();
+      doc.text(addrText, pageWidth - marginX - 4, clientBoxY + 10.2, { align: 'right' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      doc.setTextColor(cSlate[0], cSlate[1], cSlate[2]);
+      const phoneText = (q.clientPhone || '').trim() ? `Tel: ${q.clientPhone.trim()}` : 'Tel: —';
+      doc.text(phoneText, pageWidth - marginX - 4, clientBoxY + 14.8, { align: 'right' });
+
+      // Separador interno y referencia del proyecto
+      const innerLineY = clientBoxY + 17.5;
+      doc.setDrawColor(226, 232, 240);
+      doc.setLineWidth(0.25);
+      doc.line(marginX + 4, innerLineY, pageWidth - marginX - 4, innerLineY);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.3);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.text(projLines, marginX + 4, innerLineY + 4.5);
+
+      // --- 3. TABLA DE ÍTEMS CON AUTOTABLE ---
+      const tableStartY = clientBoxY + clientBoxH + 5;
+      const bodyRows = [];
+
+      if (!q.items || !q.items.length) {
+        bodyRows.push([
+          { content: 'Sin ítems cargados en este presupuesto.', colSpan: 6, styles: { halign: 'center', fontStyle: 'italic', textColor: cSlate } }
+        ]);
+      } else if (q.groupByCategory) {
+        const groups = {};
+        const groupOrder = [];
+        q.items.forEach((item) => {
+          const cat = item.category || 'Servicios Generales';
+          if (!groups[cat]) {
+            groups[cat] = [];
+            groupOrder.push(cat);
+          }
+          groups[cat].push(item);
+        });
+
+        let itemIndex = 1;
+        groupOrder.forEach((cat) => {
+          const catItems = groups[cat];
+          const catSub = catItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.unitPrice) || 0)), 0);
+
+          // Fila cabecera de categoría
+          bodyRows.push([
+            {
+              content: `▸ ${cat.toUpperCase()}`,
+              colSpan: 5,
+              styles: {
+                fillColor: cSkyTint,
+                textColor: cNavy,
+                fontStyle: 'bold',
+                fontSize: 7.8,
+                cellPadding: { top: 2.2, bottom: 2.2, left: 3, right: 2 }
+              }
+            },
+            {
+              content: formatMoney(catSub, q.currency),
+              styles: {
+                fillColor: cSkyTint,
+                textColor: cElectric,
+                fontStyle: 'bold',
+                fontSize: 7.8,
+                halign: 'right',
+                cellPadding: { top: 2.2, bottom: 2.2, left: 2, right: 3 }
+              }
+            }
+          ]);
+
+          catItems.forEach((item) => {
+            const sub = (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
+            bodyRows.push([
+              String(itemIndex++),
+              item.description || 'Ítem sin descripción',
+              item.unit || 'un.',
+              String(item.qty || 0),
+              formatMoney(item.unitPrice, q.currency),
+              formatMoney(sub, q.currency)
+            ]);
+          });
+        });
+      } else {
+        q.items.forEach((item, idx) => {
+          const sub = (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
+          bodyRows.push([
+            String(idx + 1),
+            `${item.description || 'Ítem sin descripción'}\n[${item.category || 'General'}]`,
+            item.unit || 'un.',
+            String(item.qty || 0),
+            formatMoney(item.unitPrice, q.currency),
+            formatMoney(sub, q.currency)
+          ]);
+        });
+      }
+
+      doc.autoTable({
+        startY: tableStartY,
+        margin: { left: marginX, right: marginX, bottom: 24 },
+        head: [[
+          '#',
+          'DESCRIPCIÓN TÉCNICA',
+          'UNID.',
+          'CANT.',
+          'P. UNITARIO',
+          'SUBTOTAL'
+        ]],
+        body: bodyRows,
+        theme: 'grid',
+        styles: {
+          font: 'helvetica',
+          fontSize: 8.2,
+          textColor: cNavy,
+          lineColor: [226, 232, 240],
+          lineWidth: 0.25,
+          cellPadding: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5 },
+          valign: 'middle',
+          overflow: 'linebreak'
+        },
+        headStyles: {
+          fillColor: cNavy,
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+          fontSize: 7.6,
+          halign: 'left',
+          cellPadding: { top: 2.8, bottom: 2.8, left: 2.5, right: 2.5 }
+        },
+        columnStyles: {
+          0: { cellWidth: 9, halign: 'center', textColor: cSlate },
+          1: { cellWidth: 'auto', halign: 'left' },
+          2: { cellWidth: 14, halign: 'center', textColor: cSlate },
+          3: { cellWidth: 15, halign: 'right', fontStyle: 'bold' },
+          4: { cellWidth: 28, halign: 'right', textColor: cSlate },
+          5: { cellWidth: 31, halign: 'right', fontStyle: 'bold' }
+        },
+        didParseCell: function (data) {
+          if (data.section === 'head') {
+            if (data.column.index === 0 || data.column.index === 2) data.cell.styles.halign = 'center';
+            if (data.column.index >= 3) data.cell.styles.halign = 'right';
+          }
+        }
+      });
+
+      // --- 4. BLOQUE DE TOTALES Y CONDICIONES ---
+      const subtotal = (q.items || []).reduce((acc, it) => acc + ((Number(it.qty) || 0) * (Number(it.unitPrice) || 0)), 0);
+      let discountAmount = 0;
+      const discVal = Number(q.discountValue) || 0;
+      if (discVal > 0) {
+        discountAmount = q.discountType === 'percent'
+          ? subtotal * (Math.min(discVal, 100) / 100)
+          : Math.min(discVal, subtotal);
+      }
+      const afterDiscount = Math.max(0, subtotal - discountAmount);
+
+      let taxAmount = 0;
+      let total = afterDiscount;
+      let taxLabel = '';
+      if (q.taxMode === 'included') {
+        taxAmount = afterDiscount / 11;
+        taxLabel = 'IVA (10% incluido):';
+        total = afterDiscount;
+      } else if (q.taxMode === 'add10') {
+        taxAmount = afterDiscount * 0.10;
+        taxLabel = 'IVA (10%):';
+        total = afterDiscount + taxAmount;
+      } else {
+        taxLabel = 'IVA (Exento):';
+      }
+
+      let afterTableY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : tableStartY + 20) + 6;
+
+      // Preparar textos de condiciones y notas para calcular altura exacta y evitar cortes de página
+      const leftColW = 104;
+      const payText = (q.paymentTerms || '50% anticipo para inicio de obra y 50% contra entrega conforme.').trim();
+      const payLines = doc.splitTextToSize(payText, leftColW - 6);
+      const payBoxH = 7.5 + payLines.length * 3.8;
+
+      const notesRaw = (q.notes || '').trim();
+      const notesLines = notesRaw ? doc.splitTextToSize(notesRaw, leftColW) : [];
+      const totalSummaryH = 26 + (discountAmount > 0 ? 5 : 0) + (q.taxMode !== 'exempt' ? 5 : 0);
+      const neededBlockH = Math.max(payBoxH + 8 + notesLines.length * 3.8, totalSummaryH) + 34;
+
+      // Si no entra cómodo antes del pie de página, pasar a nueva página
+      if (afterTableY + neededBlockH > pageHeight - 14) {
+        doc.addPage();
+        afterTableY = 18;
+      }
+
+      // Columna izquierda: Condiciones de Pago + Notas Técnicas
+      doc.setFillColor(cSkyTint[0], cSkyTint[1], cSkyTint[2]);
+      doc.roundedRect(marginX, afterTableY, leftColW, payBoxH, 2, 2, 'F');
+      doc.setFillColor(cElectric[0], cElectric[1], cElectric[2]);
+      doc.rect(marginX, afterTableY, 1.4, payBoxH, 'F');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.2);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.text('CONDICIONES DE PAGO', marginX + 4, afterTableY + 4.5);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.text(payLines, marginX + 4, afterTableY + 8.5);
+
+      if (notesLines.length) {
+        const notesY = afterTableY + payBoxH + 5;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.2);
+        doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+        doc.text('ALCANCE TÉCNICO Y GARANTÍA', marginX, notesY);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.8);
+        doc.setTextColor(cSlate[0], cSlate[1], cSlate[2]);
+        doc.text(notesLines, marginX, notesY + 4.2);
+      }
+
+      // Columna derecha: Caja de Resumen Numérico
+      const sumW = contentWidth - leftColW - 6; // 72 mm
+      const sumX = pageWidth - marginX - sumW;
+      let sumCursorY = afterTableY + 5.5;
+
+      const summaryRows = [
+        { label: 'Subtotal:', value: formatMoney(subtotal, q.currency), color: cNavy, bold: true }
+      ];
+      if (discountAmount > 0) {
+        const dLbl = q.discountType === 'percent' ? `Descuento (${discVal}%):` : 'Descuento:';
+        summaryRows.push({ label: dLbl, value: `- ${formatMoney(discountAmount, q.currency)}`, color: [4, 120, 87], bold: true });
+      }
+      if (q.taxMode !== 'exempt') {
+        summaryRows.push({ label: taxLabel, value: formatMoney(taxAmount, q.currency), color: cSlate, bold: false });
+      }
+
+      const boxTotalH = summaryRows.length * 5.5 + 12.5;
+      doc.setFillColor(cSurface[0], cSurface[1], cSurface[2]);
+      doc.setDrawColor(cBorder[0], cBorder[1], cBorder[2]);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(sumX, afterTableY, sumW, boxTotalH, 2.5, 2.5, 'FD');
+
+      summaryRows.forEach((row) => {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.3);
+        doc.setTextColor(cSlate[0], cSlate[1], cSlate[2]);
+        doc.text(row.label, sumX + 4, sumCursorY);
+
+        doc.setFont('helvetica', row.bold ? 'bold' : 'normal');
+        doc.setTextColor(row.color[0], row.color[1], row.color[2]);
+        doc.text(row.value, sumX + sumW - 4, sumCursorY, { align: 'right' });
+        sumCursorY += 5.5;
+      });
+
+      // Línea y Total General
+      doc.setDrawColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.setLineWidth(0.6);
+      doc.line(sumX + 3.5, sumCursorY - 1.5, sumX + sumW - 3.5, sumCursorY - 1.5);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.text('TOTAL', sumX + 4, sumCursorY + 4.8);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11.5);
+      doc.setTextColor(cElectric[0], cElectric[1], cElectric[2]);
+      doc.text(formatMoney(total, q.currency), sumX + sumW - 4, sumCursorY + 4.8, { align: 'right' });
+
+      // --- 5. BLOQUE DE FIRMAS ---
+      const signY = Math.max(afterTableY + Math.max(payBoxH + 8 + notesLines.length * 3.8, boxTotalH) + 16, pageHeight - 36);
+      const col1Center = marginX + contentWidth * 0.25;
+      const col2Center = marginX + contentWidth * 0.75;
+
+      doc.setDrawColor(148, 163, 184);
+      doc.setLineWidth(0.35);
+      doc.line(col1Center - 26, signY, col1Center + 26, signY);
+      doc.line(col2Center - 26, signY, col2Center + 26, signY);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.2);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.text('Jaheká Soluciones', col1Center, signY + 4.2, { align: 'center' });
+      doc.text('Aceptación del Cliente', col2Center, signY + 4.2, { align: 'center' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.3);
+      doc.setTextColor(cSlate[0], cSlate[1], cSlate[2]);
+      doc.text('Departamento Técnico / Ingeniería', col1Center, signY + 7.8, { align: 'center' });
+      doc.text('Firma, Aclaración y Fecha', col2Center, signY + 7.8, { align: 'center' });
+
+      // --- 6. PIE DE PÁGINA EN TODAS LAS PÁGINAS ---
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.25);
+        doc.line(marginX, pageHeight - 13, pageWidth - marginX, pageHeight - 13);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.2);
+        doc.setTextColor(148, 163, 184);
+        doc.text(
+          `Jaheká Soluciones • Ingeniería Eléctrica, Iluminación y Domótica • ${companyInfo.city} • Tel: ${companyInfo.phone}`,
+          marginX,
+          pageHeight - 8.5
+        );
+        doc.text(`Pág. ${i} de ${pageCount}`, pageWidth - marginX, pageHeight - 8.5, { align: 'right' });
+      }
+
+      return doc;
+    }
+
     async function downloadDirectPDF() {
       // 1. Archivar automáticamente en el bibliorato localStorage
       saveCurrentQuote(false);
 
-      const element = document.getElementById('a4-document');
       const filename = buildPdfFilename(quoteState);
 
-      if (typeof html2pdf === 'undefined') {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Cargando motor PDF, abriendo vista de impresión...', 'info');
         exportToPDF();
         return;
       }
 
-      showToast(`Generando ${filename}...`, 'info');
-
-      // Asegurar que la vista previa sea visible temporalmente si estamos en móvil
-      const previewPanel = document.getElementById('preview-panel');
-      const wasHidden = previewPanel.classList.contains('hidden');
-      if (wasHidden) previewPanel.classList.remove('hidden');
-
       try {
-        const opt = {
-          margin: [8, 8, 8, 8],
-          filename: filename,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FFFFFF' },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
+        const doc = buildVectorPDF(quoteState);
 
         if (linkedDirectoryHandle) {
-          const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
+          const pdfBlob = doc.output('blob');
           const fileHandle = await linkedDirectoryHandle.getFileHandle(filename, { create: true });
           const writable = await fileHandle.createWritable();
           await writable.write(pdfBlob);
           await writable.close();
-          showToast(`Guardado en carpeta "${linkedDirectoryHandle.name}": ${filename}`, 'success');
+          showToast(`Guardado en "${linkedDirectoryHandle.name}": ${filename}`, 'success');
         } else {
-          await html2pdf().set(opt).from(element).save();
-          showToast(`PDF descargado y archivado: ${filename}`, 'success');
+          doc.save(filename);
+          showToast(`PDF A4 descargado y archivado: ${filename}`, 'success');
         }
       } catch (err) {
-        console.warn('Fallback a impresión nativa:', err);
+        console.error('Error generando PDF vectorial:', err);
+        showToast('No se pudo descargar directo; abriendo impresión A4...', 'info');
         exportToPDF();
-      } finally {
-        if (wasHidden && window.innerWidth < 1024) {
-          previewPanel.classList.add('hidden');
-        }
       }
     }
 
@@ -1717,19 +2289,14 @@
       renderItemsEditor();
       recalculateAndRenderPreview();
       closeModal('saved-modal');
-      setTimeout(() => downloadDirectPDF(), 150);
+      setTimeout(() => downloadDirectPDF(), 100);
     }
 
     function exportToPDF() {
-      // Guardar automáticamente antes de imprimir
       saveCurrentQuote(false);
-
-      // Ajustar título del documento para que al guardar como PDF tenga un nombre limpio
       const originalTitle = document.title;
       document.title = buildPdfFilename(quoteState).replace(/\.pdf$/i, '');
-
       window.print();
-
       setTimeout(() => {
         document.title = originalTitle;
       }, 1000);
