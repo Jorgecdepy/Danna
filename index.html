@@ -17,6 +17,8 @@
   <!-- jsPDF + jsPDF-AutoTable para generación vectorial nativa en hoja A4 real -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- PDF.js para leer e importar presupuestos desde PDFs ya generados -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -666,16 +668,53 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
-        <div class="flex items-center gap-3">
-          <button onclick="exportBackupJSON()" class="text-xs font-semibold text-brand-electric hover:underline">
-            Descargar respaldo (.json)
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="openRescueModal()" class="text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            Rescatar datos locales
+          </button>
+          <label class="text-xs font-bold text-brand-electric bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1.5 rounded-xl cursor-pointer flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Importar desde PDF
+            <input type="file" accept=".pdf,application/pdf" class="hidden" onchange="importFromPDFFile(event)" />
+          </label>
+          <button onclick="exportBackupJSON()" class="text-xs font-semibold text-brand-slate hover:text-brand-navy hover:underline">
+            Respaldo (.json)
           </button>
           <label class="text-xs font-semibold text-brand-slate hover:text-brand-navy cursor-pointer hover:underline">
-            Restaurar respaldo
+            Restaurar (.json)
             <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
           </label>
         </div>
         <button onclick="closeModal('saved-modal')" class="px-4 py-2 rounded-xl text-xs font-display font-bold bg-brand-navy text-white hover:bg-slate-800">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: RESCATE DE DATOS LOCALES (LOCALSTORAGE / INDEXEDDB) -->
+  <div id="rescue-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy px-5 py-4 flex items-center justify-between text-white">
+        <div>
+          <h3 class="font-display font-bold text-base sm:text-lg">Rescate de Datos Locales del Navegador</h3>
+          <p class="text-xs text-slate-300">Escaneo profundo de todas las claves y presupuestos guardados en este dominio</p>
+        </div>
+        <button onclick="closeModal('rescue-modal')" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="rescue-list-container" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs">
+        <!-- Renderizado dinámicamente -->
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+        <button onclick="runAutoRescueScan(true)" class="px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-emerald-600 text-white hover:bg-emerald-500">
+          Importar Todo al Bibliorato
+        </button>
+        <button onclick="closeModal('rescue-modal')" class="px-4 py-2 rounded-xl text-xs font-display font-bold bg-brand-navy text-white hover:bg-slate-800">
           Cerrar
         </button>
       </div>
@@ -822,14 +861,25 @@
 
   <script>
     /*************************************************************************
-     * 1. CONFIGURACIÓN PWA (MANIFEST DINÁMICO + SERVICE WORKER OFFLINE)
+     * 0. PROTECCIÓN GLOBAL ANTI-PANTALLA EN BLANCO
+     *************************************************************************/
+    window.onerror = function (msg, url, lineNo) {
+      console.warn('Recuperación segura ante error:', msg, lineNo);
+      return true;
+    };
+    window.addEventListener('unhandledrejection', function (e) {
+      console.warn('Promesa controlada:', e.reason);
+    });
+
+    /*************************************************************************
+     * 1. CONFIGURACIÓN PWA (MANIFEST DINÁMICO + SERVICE WORKER NETWORK-FIRST)
      *************************************************************************/
     let deferredPrompt = null;
 
     function initPWA() {
       try {
         // Icono SVG codificado para el Manifest de la PWA
-        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0F172A"/><g transform="translate(56,56) scale(3.33)"><path d="M 41.5 18.8 A 45 45 0 1 1 25.1 31.3" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M 45.8 27.6 A 35 35 0 1 1 32.9 37.5" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M 50.1 36.4 A 25 25 0 1 1 40.7 43.7" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round" fill="none"/><circle cx="58" cy="58" r="16" stroke="#38BDF8" stroke-width="6.5" fill="#0F172A"/><path d="M 49.5 54 A 10 10 0 0 1 58.5 48" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round" fill="none"/><line x1="70.5" y1="70.5" x2="91" y2="91" stroke="#38BDF8" stroke-width="11" stroke-linecap="round"/></g></svg>`;
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0F172A"/><g transform="translate(56,56) scale(3.33)"><path d="M 41.9 17.5 A 44 44 0 0 1 94.1 82.6" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M 73.1 97.6 A 44 44 0 0 1 20.6 35.1" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M 46.1 27.6 A 33 33 0 0 1 85.4 76.2" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M 69.9 87.3 A 33 33 0 0 1 30.2 40.7" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M 50.4 37.2 A 22.5 22.5 0 0 1 77.4 70.1" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M 66.5 78.1 A 22.5 22.5 0 0 1 39.2 46.4" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round" fill="none"/><circle cx="57" cy="57" r="14.5" stroke="#38BDF8" stroke-width="6.5" fill="#0F172A"/><path d="M 49.2 53.5 A 8.8 8.8 0 0 1 57.5 48.2" stroke="#38BDF8" stroke-width="4.2" stroke-linecap="round" fill="none"/><line x1="76.5" y1="76.5" x2="93.5" y2="93.5" stroke="#38BDF8" stroke-width="12.5" stroke-linecap="round"/></g></svg>`;
         const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
 
         const manifest = {
@@ -854,18 +904,35 @@
         link.href = manifestURL;
         document.head.appendChild(link);
 
-        // Registrar Service Worker inline si el navegador lo soporta
+        // Service Worker seguro: Network-First para HTML/navegación (evita versiones viejas rotas tras push en GitHub)
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
           const swCode = `
-            const CACHE_NAME = 'jaheka-presupuestos-v1';
+            const CACHE_NAME = 'jaheka-presupuestos-v3';
             self.addEventListener('install', (e) => {
               self.skipWaiting();
             });
             self.addEventListener('activate', (e) => {
-              e.waitUntil(clients.claim());
+              e.waitUntil(
+                caches.keys().then((keys) =>
+                  Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                ).then(() => clients.claim())
+              );
             });
             self.addEventListener('fetch', (e) => {
               if (e.request.method !== 'GET') return;
+              const isNav = e.request.mode === 'navigate' || (e.request.headers.get('accept') || '').includes('text/html');
+              if (isNav) {
+                e.respondWith(
+                  fetch(e.request)
+                    .then((res) => {
+                      const clone = res.clone();
+                      caches.open(CACHE_NAME).then((c) => c.put(e.request, clone)).catch(() => {});
+                      return res;
+                    })
+                    .catch(() => caches.match(e.request))
+                );
+                return;
+              }
               e.respondWith(
                 fetch(e.request)
                   .then((res) => {
@@ -964,13 +1031,20 @@
     ];
 
     /*************************************************************************
-     * 3. ESTADO DE LA APLICACIÓN Y ALMACENAMIENTO LOCAL
+     * 3. ESTADO DE LA APLICACIÓN Y ALMACENAMIENTO MAESTRO BLINDADO
      *************************************************************************/
     const STORAGE_KEYS = {
+      MASTER: 'JAHEKA_DB_MASTER',
       CURRENT: 'jaheka_current_quote_v1',
       SAVED: 'jaheka_saved_quotes_v1',
       COMPANY: 'jaheka_company_info_v1',
       COUNTER: 'jaheka_quote_counter_v1'
+    };
+
+    const IDB_CONFIG = {
+      NAME: 'JahekaSolucionesDB',
+      VERSION: 1,
+      STORE: 'quotes'
     };
 
     let companyInfo = {
@@ -1026,18 +1100,255 @@
     };
 
     /*************************************************************************
-     * 4. FORMATEO DE MONEDA (PYG SIN DECIMALES / USD CON 2 DECIMALES)
+     * 5. SINCRONIZACIÓN DE ESTADO, INDEXEDDB Y RESCATE AUTOMÁTICO
      *************************************************************************/
-    function formatMoney(amount, currency = quoteState.currency) {
-      const num = Number(amount) || 0;
-      if (currency === 'PYG') {
-        const rounded = Math.round(num);
-        return 'Gs. ' + rounded.toLocaleString('es-PY');
-      } else {
-        return 'USD ' + num.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
+    function openJahekaIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
+        const req = indexedDB.open(IDB_CONFIG.NAME, IDB_CONFIG.VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_CONFIG.STORE)) {
+            db.createObjectStore(IDB_CONFIG.STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function syncAllToIndexedDB(quotesList) {
+      try {
+        const db = await openJahekaIDB();
+        const tx = db.transaction(IDB_CONFIG.STORE, 'readwrite');
+        const store = tx.objectStore(IDB_CONFIG.STORE);
+        (quotesList || []).forEach((q) => {
+          if (q && q.id) store.put(q);
         });
+      } catch (e) {}
+    }
+
+    async function readAllFromIndexedDB() {
+      try {
+        const db = await openJahekaIDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_CONFIG.STORE, 'readonly');
+          const store = tx.objectStore(IDB_CONFIG.STORE);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    /**
+     * Normaliza cualquier formato de presupuesto antiguo (v1, v2, v3, historial o PDF)
+     * para garantizar que jamás falle ni provoque pantalla en blanco.
+     */
+    function normalizeQuoteRecord(raw, fallbackIdx = 0) {
+      try {
+        if (!raw || typeof raw !== 'object') return null;
+
+        // Extraer items desde posibles nombres de campo de versiones anteriores
+        const rawItems = Array.isArray(raw.items)
+          ? raw.items
+          : Array.isArray(raw.lines)
+          ? raw.lines
+          : Array.isArray(raw.detalles)
+          ? raw.detalles
+          : Array.isArray(raw.productos)
+          ? raw.productos
+          : null;
+
+        const hasClient = Boolean(raw.clientName || raw.cliente || raw.client || raw.razonSocial);
+        const hasNumber = Boolean(raw.number || raw.numero || raw.quoteNumber);
+        if (!rawItems && !hasClient && !hasNumber) return null;
+
+        const normalizedItems = (rawItems || []).map((it, idx) => {
+          if (!it || typeof it !== 'object') return null;
+          return {
+            id: String(it.id || `item-rec-${Date.now()}-${idx}`),
+            category: String(it.category || it.categoria || 'Iluminación Técnica y Arquitectónica'),
+            description: String(it.description || it.descripcion || it.nombre || it.concepto || ''),
+            unit: String(it.unit || it.unidad || 'un.'),
+            qty: Number(it.qty ?? it.cantidad ?? 1) || 0,
+            unitPrice: Number(it.unitPrice ?? it.precioUnitario ?? it.precio ?? 0) || 0
+          };
+        }).filter(Boolean);
+
+        const rawNum = String(raw.number || raw.numero || raw.quoteNumber || String(fallbackIdx + 1)).replace(/\D/g, '');
+        const cleanNum = rawNum ? rawNum.padStart(4, '0') : '0001';
+
+        return {
+          id: String(raw.id || `rec-${cleanNum}-${(raw.clientName || raw.cliente || 'obra').slice(0, 12)}-${fallbackIdx}`),
+          number: cleanNum,
+          date: String(raw.date || raw.fecha || new Date().toISOString().split('T')[0]),
+          validity: Number(raw.validity || raw.validez || 15) || 15,
+          currency: (raw.currency || raw.moneda) === 'USD' ? 'USD' : 'PYG',
+          clientName: String(raw.clientName || raw.cliente || raw.client || raw.razonSocial || ''),
+          clientRuc: String(raw.clientRuc || raw.ruc || raw.ci || ''),
+          clientPhone: String(raw.clientPhone || raw.telefono || raw.phone || ''),
+          clientAddress: String(raw.clientAddress || raw.direccion || raw.address || ''),
+          projectTitle: String(raw.projectTitle || raw.proyecto || raw.referencia || 'Servicios e Instalaciones Eléctricas'),
+          groupByCategory: raw.groupByCategory !== false,
+          discountType: raw.discountType === 'fixed' ? 'fixed' : 'percent',
+          discountValue: Number(raw.discountValue || raw.descuento || 0) || 0,
+          taxMode: ['included', 'add10', 'exempt'].includes(raw.taxMode) ? raw.taxMode : 'included',
+          paymentTerms: String(raw.paymentTerms || raw.formaPago || '50% anticipo para inicio de obra y 50% contra entrega conforme.'),
+          notes: String(raw.notes || raw.notas || '• Incluye pruebas de aislamiento, balanceo de fases y verificación de protecciones.\n• Garantía escrita de 12 meses sobre la mano de obra ejecutada.'),
+          items: normalizedItems,
+          materialsList: Array.isArray(raw.materialsList) ? raw.materialsList : [],
+          updatedAt: String(raw.updatedAt || new Date().toISOString())
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /**
+     * Escanea todas las claves de localStorage en busca de presupuestos de versiones previas
+     */
+    function scanAllLocalStorageForQuotes() {
+      const foundRecords = [];
+      const keySummaries = [];
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || key === STORAGE_KEYS.COMPANY || key === STORAGE_KEYS.COUNTER) continue;
+        try {
+          const valStr = localStorage.getItem(key);
+          if (!valStr || (valStr[0] !== '{' && valStr[0] !== '[')) continue;
+          const parsed = JSON.parse(valStr);
+
+          let extractedFromKey = [];
+          if (Array.isArray(parsed)) {
+            parsed.forEach((entry, idx) => {
+              const norm = normalizeQuoteRecord(entry, idx);
+              if (norm) extractedFromKey.push(norm);
+            });
+          } else if (parsed && typeof parsed === 'object') {
+            if (Array.isArray(parsed.quotes)) {
+              parsed.quotes.forEach((entry, idx) => {
+                const norm = normalizeQuoteRecord(entry, idx);
+                if (norm) extractedFromKey.push(norm);
+              });
+            } else {
+              const norm = normalizeQuoteRecord(parsed, i);
+              if (norm) extractedFromKey.push(norm);
+            }
+          }
+
+          if (extractedFromKey.length > 0) {
+            keySummaries.push({ key, records: extractedFromKey });
+            extractedFromKey.forEach((r) => foundRecords.push(r));
+          }
+        } catch (err) {
+          // Ignorar claves corruptas sin romper la app
+        }
+      }
+
+      return { foundRecords, keySummaries };
+    }
+
+    function mergeQuotesUnique(baseList, incomingList) {
+      const map = new Map();
+      (baseList || []).forEach((q) => {
+        const norm = normalizeQuoteRecord(q);
+        if (norm) map.set(norm.id, norm);
+      });
+      (incomingList || []).forEach((q) => {
+        const norm = normalizeQuoteRecord(q);
+        if (!norm) return;
+        // Evitar duplicados por ID o por mismo N° + Cliente + cantidad de ítems
+        const duplicateKey = Array.from(map.values()).find(
+          (ex) =>
+            ex.id === norm.id ||
+            (ex.number === norm.number &&
+              ex.clientName.trim().toLowerCase() === norm.clientName.trim().toLowerCase() &&
+              ex.items.length === norm.items.length &&
+              norm.items.length > 0)
+        );
+        if (!duplicateKey) {
+          map.set(norm.id, norm);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function saveMasterDatabase(list) {
+      try {
+        const cleanList = (list || []).map((q, i) => normalizeQuoteRecord(q, i)).filter(Boolean);
+        const payload = {
+          version: 3,
+          updatedAt: new Date().toISOString(),
+          quotes: cleanList
+        };
+        localStorage.setItem(STORAGE_KEYS.MASTER, JSON.stringify(payload));
+        localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(cleanList));
+        syncAllToIndexedDB(cleanList);
+      } catch (e) {
+        console.warn('Error guardando JAHEKA_DB_MASTER:', e);
+      }
+    }
+
+    async function loadInitialData() {
+      try {
+        const savedComp = localStorage.getItem(STORAGE_KEYS.COMPANY);
+        if (savedComp) companyInfo = { ...companyInfo, ...JSON.parse(savedComp) };
+      } catch (e) {}
+
+      // 1. Leer base maestra + escanear todas las claves antiguas de localStorage + IndexedDB
+      let masterList = [];
+      try {
+        const rawMaster = localStorage.getItem(STORAGE_KEYS.MASTER);
+        if (rawMaster) {
+          const parsedMaster = JSON.parse(rawMaster);
+          masterList = Array.isArray(parsedMaster) ? parsedMaster : (parsedMaster.quotes || []);
+        }
+      } catch (e) {}
+
+      const { foundRecords } = scanAllLocalStorageForQuotes();
+      const idbRecords = await readAllFromIndexedDB();
+
+      const beforeCount = masterList.length;
+      const unifiedList = mergeQuotesUnique(mergeQuotesUnique(masterList, foundRecords), idbRecords);
+
+      if (unifiedList.length > 0) {
+        saveMasterDatabase(unifiedList);
+      }
+
+      // 2. Cargar presupuesto activo actual (con normalización segura)
+      let loadedCurrent = null;
+      try {
+        const savedCurrent = localStorage.getItem(STORAGE_KEYS.CURRENT);
+        if (savedCurrent) {
+          loadedCurrent = normalizeQuoteRecord(JSON.parse(savedCurrent));
+        }
+      } catch (e) {}
+
+      if (loadedCurrent) {
+        quoteState = loadedCurrent;
+      } else if (unifiedList.length > 0) {
+        // Si no había sesión activa pero sí presupuestos rescatados, abrir el más reciente
+        quoteState = JSON.parse(JSON.stringify(unifiedList[0]));
+        persistCurrentQuote();
+      } else {
+        const counter = parseInt(localStorage.getItem(STORAGE_KEYS.COUNTER) || '1', 10);
+        quoteState.number = String(counter).padStart(4, '0');
+      }
+
+      populateFormFromState();
+      populateCatalogFilter();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+      updateSavedCountBadge();
+
+      if (unifiedList.length > beforeCount && beforeCount === 0 && unifiedList.length > 0) {
+        setTimeout(() => {
+          showToast(`Se rescataron ${unifiedList.length} presupuesto(s) guardado(s) en el dispositivo`, 'success');
+        }, 500);
       }
     }
 
@@ -1518,13 +1829,48 @@
     }
 
     /*************************************************************************
-     * 9. GUARDADO DE HISTORIAL, NUEVO PRESUPUESTO Y DATOS DE EMPRESA
+     * 9. GUARDADO DE HISTORIAL, RESCATE MANUAL E IMPORTACIÓN DESDE PDF
      *************************************************************************/
     function getSavedQuotes() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED) || '[]');
+        const rawMaster = localStorage.getItem(STORAGE_KEYS.MASTER);
+        if (rawMaster) {
+          const parsed = JSON.parse(rawMaster);
+          const list = Array.isArray(parsed) ? parsed : (parsed.quotes || []);
+          return list.map((q, i) => normalizeQuoteRecord(q, i)).filter(Boolean);
+        }
+        const legacy = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED) || '[]');
+        return Array.isArray(legacy) ? legacy.map((q, i) => normalizeQuoteRecord(q, i)).filter(Boolean) : [];
       } catch (e) {
         return [];
+      }
+    }
+
+    function updateSavedCountBadge() {
+      const list = getSavedQuotes();
+      document.getElementById('saved-count-badge').textContent = list.length;
+    }
+
+    function saveCurrentQuote(notify = false) {
+      const list = getSavedQuotes();
+      const idx = list.findIndex(q => q.id === quoteState.id);
+      const snapshot = normalizeQuoteRecord({
+        ...JSON.parse(JSON.stringify(quoteState)),
+        updatedAt: new Date().toISOString()
+      });
+
+      if (!snapshot) return;
+
+      if (idx >= 0) {
+        list[idx] = snapshot;
+      } else {
+        list.unshift(snapshot);
+      }
+
+      saveMasterDatabase(list);
+      updateSavedCountBadge();
+      if (notify) {
+        showToast(`Presupuesto N° ${quoteState.number} archivado en Bibliorato`, 'success');
       }
     }
 
@@ -1715,101 +2061,221 @@
 
     function deleteSavedQuote(id) {
       const list = getSavedQuotes().filter(q => q.id !== id);
-      localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(list));
+      saveMasterDatabase(list);
       updateSavedCountBadge();
       openSavedModal();
     }
 
-    function getNextQuoteNumber() {
-      const list = getSavedQuotes();
-      let maxNum = parseInt(quoteState.number, 10) || 0;
-      list.forEach(q => {
-        const n = parseInt(q.number, 10);
-        if (!isNaN(n) && n > maxNum) maxNum = n;
-      });
-      const next = maxNum + 1;
-      localStorage.setItem(STORAGE_KEYS.COUNTER, String(next));
-      return String(next).padStart(4, '0');
+    function openRescueModal() {
+      const { keySummaries } = scanAllLocalStorageForQuotes();
+      const container = document.getElementById('rescue-list-container');
+
+      if (!keySummaries.length) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 space-y-2">
+            <p class="font-display font-bold text-sm text-brand-navy">No se detectaron claves adicionales en este dominio</p>
+            <p class="text-brand-slate leading-relaxed">
+              Si ya descargaste el PDF del presupuesto anterior y lo tienes en tu teléfono, usa el botón <strong>"Importar desde PDF"</strong> en el Bibliorato para reconstruirlo automáticamente.
+            </p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = keySummaries.map((entry) => {
+          return `
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-brand-electric bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(entry.key)}</span>
+                <span class="text-[11px] font-semibold text-brand-slate">${entry.records.length} registro(s)</span>
+              </div>
+              <div class="space-y-1.5">
+                ${entry.records.map((r) => `
+                  <div class="bg-white border border-slate-200 rounded-lg p-2.5 flex items-center justify-between gap-2">
+                    <div>
+                      <span class="font-bold text-brand-navy">N° ${escapeHtml(r.number)} — ${escapeHtml(r.clientName || 'Sin cliente')}</span>
+                      <span class="block text-[11px] text-brand-slate">${escapeHtml(r.projectTitle)} • ${r.items.length} ítems</span>
+                    </div>
+                    <button onclick="rescueSingleRecord('${encodeURIComponent(JSON.stringify(r))}')" class="px-2.5 py-1 rounded-lg bg-brand-electric hover:bg-sky-500 text-white font-bold text-[11px]">
+                      Restaurar
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('rescue-modal').classList.remove('hidden');
     }
 
-    function confirmNewQuote() {
-      openConfirm(
-        'Nuevo Presupuesto',
-        '¿Deseas iniciar un presupuesto en blanco con el siguiente número correlativo? (Puedes guardar el actual antes si lo necesitas).',
-        () => {
-          const nextNum = getNextQuoteNumber();
-          quoteState = {
-            id: Date.now().toString(),
-            number: nextNum,
-            date: new Date().toISOString().split('T')[0],
-            validity: 15,
-            currency: quoteState.currency || 'PYG',
-            clientName: '',
-            clientRuc: '',
-            clientPhone: '',
-            clientAddress: '',
-            projectTitle: '',
-            groupByCategory: true,
-            discountType: 'percent',
-            discountValue: 0,
-            taxMode: 'included',
-            paymentTerms: '50% anticipo para inicio de obra y 50% contra entrega conforme.',
-            notes: '• Incluye pruebas de aislamiento, balanceo de fases y verificación de protecciones.\n• Garantía escrita de 12 meses sobre la mano de obra ejecutada.\n• Plazo estimado de ejecución a coordinar tras aprobación.',
-            items: []
-          };
-          persistCurrentQuote();
-          populateFormFromState();
-          renderItemsEditor();
-          recalculateAndRenderPreview();
-          showToast(`Nuevo presupuesto N° ${nextNum} listo`, 'info');
-        }
-      );
+    function rescueSingleRecord(encodedJson) {
+      try {
+        const rec = normalizeQuoteRecord(JSON.parse(decodeURIComponent(encodedJson)));
+        if (!rec) return;
+        const merged = mergeQuotesUnique(getSavedQuotes(), [rec]);
+        saveMasterDatabase(merged);
+        quoteState = JSON.parse(JSON.stringify(rec));
+        persistCurrentQuote();
+        populateFormFromState();
+        renderItemsEditor();
+        recalculateAndRenderPreview();
+        updateSavedCountBadge();
+        closeModal('rescue-modal');
+        closeModal('saved-modal');
+        showToast(`Presupuesto N° ${rec.number} rescatado y abierto`, 'success');
+      } catch (e) {
+        showToast('No se pudo restaurar ese registro.', 'info');
+      }
     }
 
-    function openCompanySettingsModal() {
-      document.getElementById('comp-ruc').value = companyInfo.ruc || '';
-      document.getElementById('comp-phone').value = companyInfo.phone || '';
-      document.getElementById('comp-city').value = companyInfo.city || '';
-      document.getElementById('comp-email').value = companyInfo.email || '';
-      document.getElementById('company-modal').classList.remove('hidden');
+    function runAutoRescueScan(notify = false) {
+      const { foundRecords } = scanAllLocalStorageForQuotes();
+      const merged = mergeQuotesUnique(getSavedQuotes(), foundRecords);
+      saveMasterDatabase(merged);
+      updateSavedCountBadge();
+      if (notify) {
+        closeModal('rescue-modal');
+        openSavedModal();
+        showToast(`Bibliorato actualizado (${merged.length} presupuestos en total)`, 'success');
+      }
     }
 
-    function saveCompanySettings() {
-      companyInfo.ruc = document.getElementById('comp-ruc').value.trim() || '5007901-8';
-      companyInfo.phone = document.getElementById('comp-phone').value.trim() || '0981 973 106';
-      companyInfo.city = document.getElementById('comp-city').value.trim() || 'Ciudad del Este, Paraguay';
-      companyInfo.email = document.getElementById('comp-email').value.trim() || 'contacto@jahekasoluciones.com.py';
-      localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(companyInfo));
-      recalculateAndRenderPreview();
-      closeModal('company-modal');
-      showToast('Datos de Jaheká Soluciones actualizados', 'success');
-    }
+    /**
+     * Importa y reconstruye un presupuesto directamente desde un archivo PDF generado por Jaheká Soluciones
+     */
+    async function importFromPDFFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
 
-    /*************************************************************************
-     * 10. EXPORTACIÓN VECTORIAL NATIVA A PDF A4 (jsPDF + AutoTable)
-     *************************************************************************/
-    let linkedDirectoryHandle = null;
-
-    async function linkDeviceFolder() {
-      if (!('showDirectoryPicker' in window)) {
-        showToast('Tu navegador guarda automáticamente todos los PDFs numerados en la carpeta Descargas del teléfono.', 'info');
+      if (!window.pdfjsLib) {
+        showToast('El lector de PDF aún está cargando. Intenta de nuevo en unos segundos.', 'info');
+        event.target.value = '';
         return;
       }
+
       try {
-        linkedDirectoryHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-        const statusEl = document.getElementById('folder-link-status');
-        const btnEl = document.getElementById('btn-link-folder');
-        if (statusEl) {
-          statusEl.innerHTML = `Carpeta vinculada: <strong>${escapeHtml(linkedDirectoryHandle.name)}</strong> (los PDFs numerados se guardarán directo allí).`;
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+        // 1. Revisar si el PDF contiene el JSON exacto incrustado en sus metadatos
+        const meta = await pdf.getMetadata().catch(() => null);
+        const info = meta && meta.info ? meta.info : {};
+        const rawPayload = info.Subject || info.Keywords || '';
+        if (rawPayload && rawPayload.includes('JAHEKA_JSON:')) {
+          const jsonStr = rawPayload.split('JAHEKA_JSON:')[1];
+          const recovered = normalizeQuoteRecord(JSON.parse(jsonStr));
+          if (recovered) {
+            recovered.id = 'pdf-' + Date.now();
+            const merged = mergeQuotesUnique(getSavedQuotes(), [recovered]);
+            saveMasterDatabase(merged);
+            quoteState = JSON.parse(JSON.stringify(recovered));
+            persistCurrentQuote();
+            populateFormFromState();
+            renderItemsEditor();
+            recalculateAndRenderPreview();
+            updateSavedCountBadge();
+            closeModal('saved-modal');
+            showToast(`Presupuesto N° ${recovered.number} importado 100% intacto desde PDF`, 'success');
+            event.target.value = '';
+            return;
+          }
         }
-        if (btnEl) {
-          btnEl.textContent = 'Carpeta Activa ✓';
+
+        // 2. Fallback inteligente: extraer texto de todas las páginas y reconstruir ítems
+        let fullText = '';
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const pageLines = {};
+          content.items.forEach((it) => {
+            const yKey = Math.round(it.transform[5] / 4) * 4;
+            if (!pageLines[yKey]) pageLines[yKey] = [];
+            pageLines[yKey].push({ x: it.transform[4], str: it.str });
+          });
+          const sortedYs = Object.keys(pageLines).map(Number).sort((a, b) => b - a);
+          sortedYs.forEach((y) => {
+            const rowStr = pageLines[y].sort((a, b) => a.x - b.x).map((i) => i.str).join(' ').replace(/\s+/g, ' ').trim();
+            if (rowStr) fullText += rowStr + '\n';
+          });
         }
-        showToast(`Carpeta "${linkedDirectoryHandle.name}" conectada como bibliorato`, 'success');
+
+        const numMatch = fullText.match(/N°\s*(\d{1,6})/i) || file.name.match(/(\d{3,6})/);
+        const quoteNum = numMatch ? numMatch[1].padStart(4, '0') : getNextQuoteNumber();
+        const isUSD = /\bUSD\b/i.test(fullText);
+
+        let clientName = '';
+        const lines = fullText.split('\n').map(l => l.trim()).filter(Boolean);
+        const prepIdx = lines.findIndex(l => /PREPARADO PARA/i.test(l));
+        if (prepIdx >= 0 && lines[prepIdx + 1]) {
+          clientName = lines[prepIdx + 1].replace(/UBICACI[OÓ]N Y CONTACTO.*/i, '').trim();
+        }
+        if (!clientName) {
+          const fnMatch = file.name.replace(/\.pdf$/i, '').split('_Jaheka_Soluciones_')[1];
+          clientName = fnMatch ? fnMatch.replace(/_/g, ' ') : 'Cliente Importado PDF';
+        }
+
+        let projectTitle = 'Servicios e Instalaciones Eléctricas';
+        const refLine = lines.find(l => /Referencia de Obra:/i.test(l));
+        if (refLine) {
+          projectTitle = refLine.replace(/.*Referencia de Obra:\s*/i, '').trim();
+        }
+
+        // Extraer filas con formato: # | Descripción | Unidad | Cant | P.Unit | Subtotal
+        const parsedItems = [];
+        let currentCategory = 'Iluminación Técnica y Arquitectónica';
+        const rowRegex = /^(\d+)\s+(.+?)\s+(un\.|m|boca|gl\.|juego|tablero|hs)\s+([\d.,]+)\s+(?:Gs\.|USD)\s*([\d.,]+)\s+(?:Gs\.|USD)\s*([\d.,]+)$/i;
+
+        lines.forEach((line) => {
+          if (line.startsWith('▸')) {
+            const catClean = line.replace(/^▸\s*/, '').replace(/(?:Gs\.|USD)\s*[\d.,]+$/i, '').trim();
+            if (catClean) currentCategory = catClean;
+            return;
+          }
+          const m = line.match(rowRegex);
+          if (m) {
+            const qty = parseFloat(m[4].replace(/\./g, '').replace(',', '.')) || 1;
+            const unitPrice = isUSD
+              ? parseFloat(m[5].replace(/,/g, '')) || 0
+              : parseFloat(m[5].replace(/\./g, '').replace(',', '.')) || 0;
+            parsedItems.push({
+              id: 'item-pdf-' + Date.now() + '-' + parsedItems.length,
+              category: currentCategory,
+              description: m[2].trim(),
+              unit: m[3],
+              qty,
+              unitPrice
+            });
+          }
+        });
+
+        const reconstructed = normalizeQuoteRecord({
+          id: 'pdf-imp-' + Date.now(),
+          number: quoteNum,
+          date: new Date().toISOString().split('T')[0],
+          currency: isUSD ? 'USD' : 'PYG',
+          clientName,
+          projectTitle,
+          items: parsedItems
+        });
+
+        const merged = mergeQuotesUnique(getSavedQuotes(), [reconstructed]);
+        saveMasterDatabase(merged);
+        quoteState = JSON.parse(JSON.stringify(reconstructed));
+        persistCurrentQuote();
+        populateFormFromState();
+        renderItemsEditor();
+        recalculateAndRenderPreview();
+        updateSavedCountBadge();
+        closeModal('saved-modal');
+        showToast(`PDF importado: Presupuesto N° ${quoteNum} (${parsedItems.length} ítems recuperados)`, 'success');
       } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          showToast('Los PDFs se guardarán en la carpeta Descargas del dispositivo.', 'info');
-        }
+        console.error('Error importando PDF:', err);
+        showToast('No se pudo leer el archivo PDF seleccionado.', 'info');
+      } finally {
+        event.target.value = '';
       }
     }
 
@@ -2323,6 +2789,32 @@
         );
         doc.text(`Pág. ${i} de ${pageCount}`, pageWidth - marginX, pageHeight - 8.5, { align: 'right' });
       }
+
+      // --- 7. INCRUSTAR METADATOS JSON PARA RECUPERACIÓN 100% EXACTA DESDE PDF ---
+      try {
+        const compactPayload = JSON.stringify({
+          number: q.number,
+          date: q.date,
+          validity: q.validity,
+          currency: q.currency,
+          clientName: q.clientName,
+          clientRuc: q.clientRuc,
+          clientPhone: q.clientPhone,
+          clientAddress: q.clientAddress,
+          projectTitle: q.projectTitle,
+          discountType: q.discountType,
+          discountValue: q.discountValue,
+          taxMode: q.taxMode,
+          paymentTerms: q.paymentTerms,
+          notes: q.notes,
+          items: q.items
+        });
+        doc.setProperties({
+          title: `Presupuesto N° ${numFormatted} - Jaheká Soluciones`,
+          author: 'Jaheká Soluciones',
+          subject: `JAHEKA_JSON:${compactPayload}`
+        });
+      } catch (e) {}
 
       return doc;
     }
