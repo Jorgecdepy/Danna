@@ -332,7 +332,13 @@
               <span class="w-2 h-2 rounded-full bg-brand-cyan"></span>
               Detalle de Materiales y Mano de Obra
             </h2>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openMaterialsModal()" title="Desglosar lista de materiales para compras" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+                Lista Materiales
+              </button>
               <button onclick="openCatalogModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-brand-electric hover:bg-sky-500 text-white shadow-sm transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
@@ -714,6 +720,77 @@
         <button onclick="saveCompanySettings()" class="px-4 py-2 rounded-xl text-xs font-display font-bold bg-brand-electric text-white hover:bg-sky-500">
           Guardar Datos
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: LISTA DE MATERIALES ASOCIADOS (DESGLOSE DE OBRA / COMPRAS) -->
+  <div id="materials-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy px-5 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg">Desglose de Materiales — Presupuesto <span id="mat-modal-quote-num" class="text-brand-cyan">N° 0001</span></h3>
+            <p class="text-xs text-slate-300">Lista consolidada de insumos para compras y obra (sin precios de venta)</p>
+          </div>
+        </div>
+        <button onclick="closeModal('materials-modal')" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Barra de Herramientas del Desglose -->
+      <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="regenerateMaterialsFromQuote()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-sky-50 text-brand-electric border border-sky-200 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Recalcular desde Presupuesto
+          </button>
+          <button onclick="addCustomMaterialRow()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-navy hover:bg-slate-800 text-white transition">
+            + Agregar Insumo Extra
+          </button>
+        </div>
+
+        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-slate cursor-pointer select-none">
+          <input type="checkbox" id="mat-hide-stocked" class="rounded text-emerald-600 focus:ring-emerald-500" onchange="renderMaterialsList()" />
+          <span>Ocultar los que ya tengo en stock</span>
+        </label>
+      </div>
+
+      <!-- Tabla Editable de Materiales -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5" id="materials-list-container">
+        <!-- Renderizado dinámicamente -->
+      </div>
+
+      <!-- Pie del Modal con Acciones de Exportación -->
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs text-brand-slate">
+          <strong id="mat-total-count" class="text-brand-navy">0</strong> insumos a solicitar
+          <span class="hidden sm:inline"> • Se guarda automáticamente asociado a este presupuesto</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyMaterialsForWhatsApp()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-white hover:bg-slate-100 text-brand-navy border border-slate-300 transition">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+            </svg>
+            Copiar para WhatsApp
+          </button>
+          <button onclick="downloadMaterialsPDF()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-display font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Descargar Lista PDF
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1518,6 +1595,10 @@
               <p class="text-xs font-bold text-brand-electric mt-1">Subtotal: ${formatMoney(sub, q.currency || 'PYG')} (${(q.items || []).length} ítems)</p>
             </div>
             <div class="flex items-center gap-1.5 self-end sm:self-center">
+              <button onclick="openSavedQuoteMaterials('${q.id}')" title="Ver / Descargar Lista de Materiales de este presupuesto" class="px-2.5 py-1.5 rounded-xl text-xs font-display font-bold bg-sky-100 hover:bg-sky-200 text-brand-navy flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-brand-electric" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                Materiales
+              </button>
               <button onclick="downloadSavedQuotePDF('${q.id}')" title="Descargar archivo PDF numerado" class="px-2.5 py-1.5 rounded-xl text-xs font-display font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 PDF
@@ -2364,6 +2445,453 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    /*************************************************************************
+     * 12. DESGLOSE INTELIGENTE DE LISTA DE MATERIALES ASOCIADOS (BOM)
+     *************************************************************************/
+    const MATERIAL_RECIPES = [
+      {
+        match: /boca de iluminaci|punto.*luz|iluminaci[oó]n embutida/i,
+        components: [
+          { name: 'Cable unipolar flexible 1.5 mm² (Fase / Retorno / Tierra)', unit: 'm', factor: 8, category: 'Conductores' },
+          { name: 'Caño corrugado / rígido PVC 3/4"', unit: 'm', factor: 4, category: 'Canalización' },
+          { name: 'Caja octogonal / rectangular PVC embutir', unit: 'un.', factor: 1, category: 'Canalización' },
+          { name: 'Luminaria / Panel LED embutir según proyecto', unit: 'un.', factor: 1, category: 'Iluminación' },
+          { name: 'Cinta aisladora PVC profesional / conectores rápidos', unit: 'un.', factor: 0.25, ceil: true, category: 'Consumibles' }
+        ]
+      },
+      {
+        match: /perfil.*aluminio|tira led/i,
+        components: [
+          { name: 'Perfil de aluminio anodizado con difusor opal', unit: 'm', factor: 1, category: 'Iluminación' },
+          { name: 'Tira LED 24V COB alta densidad', unit: 'm', factor: 1, category: 'Iluminación' },
+          { name: 'Fuente driver switching 24V DC (dimensionada por tramo)', unit: 'un.', factor: 0.2, ceil: true, category: 'Iluminación' },
+          { name: 'Cable paralelo / bipolar 2x1.5 mm² alimentación LED', unit: 'm', factor: 2.5, category: 'Conductores' }
+        ]
+      },
+      {
+        match: /riel magn[eé]tico/i,
+        components: [
+          { name: 'Riel magnético embutido 48V', unit: 'm', factor: 1, category: 'Iluminación' },
+          { name: 'Fuente driver 48V DC para riel magnético', unit: 'un.', factor: 0.25, ceil: true, category: 'Iluminación' },
+          { name: 'Proyectores / módulos lineales LED magnéticos 48V', unit: 'un.', factor: 1.5, ceil: true, category: 'Iluminación' }
+        ]
+      },
+      {
+        match: /toma corriente|tomacorriente/i,
+        components: [
+          { name: 'Módulo tomacorriente doble 2P+T 10A/16A + bastidor y tapa', unit: 'juego', factor: 1, category: 'Accesorios y Tomas' },
+          { name: 'Cable unipolar flexible 2.5 mm² (Fase, Neutro, Tierra)', unit: 'm', factor: 9, category: 'Conductores' },
+          { name: 'Caja rectangular PVC embutir 4x2"', unit: 'un.', factor: 1, category: 'Canalización' },
+          { name: 'Caño corrugado / rígido PVC 3/4"', unit: 'm', factor: 4, category: 'Canalización' }
+        ]
+      },
+      {
+        match: /tablero seccional|tablero.*24 m[oó]dulos/i,
+        components: [
+          { name: 'Gabinete tablero embutido 24 módulos DIN puerta fumé/blanca', unit: 'un.', factor: 1, category: 'Tableros y Protecciones' },
+          { name: 'Peine de distribución bipolar / tetrapolar aislado', unit: 'un.', factor: 1, category: 'Tableros y Protecciones' },
+          { name: 'Bornera repartidora de neutro y tierra en riel DIN', unit: 'juego', factor: 1, category: 'Tableros y Protecciones' },
+          { name: 'Terminales tubulares preaislados + precintos de peinado', unit: 'bolsa', factor: 1, category: 'Consumibles' }
+        ]
+      },
+      {
+        match: /tablero met[aá]lico|ip65 trif[aá]sico/i,
+        components: [
+          { name: 'Gabinete metálico estanco IP65 con placa de montaje', unit: 'un.', factor: 1, category: 'Potencia Industrial' },
+          { name: 'Riel DIN ranurado + canaleta ranurada de tablero', unit: 'm', factor: 2, category: 'Potencia Industrial' },
+          { name: 'Borneras de potencia en riel DIN + topes y puentes', unit: 'juego', factor: 1, category: 'Potencia Industrial' },
+          { name: 'Prensaestopas PG / métricos IP68', unit: 'un.', factor: 6, category: 'Consumibles' }
+        ]
+      },
+      {
+        match: /arranque directo|estrella.*tri[aá]ngulo/i,
+        components: [
+          { name: 'Contactor tripolar bobina 220V AC según potencia motor', unit: 'un.', factor: 1, category: 'Potencia Industrial' },
+          { name: 'Relé térmico de protección bimetálico ajustable', unit: 'un.', factor: 1, category: 'Potencia Industrial' },
+          { name: 'Pulsadores marcha/paro + piloto luminoso LED 22mm', unit: 'juego', factor: 1, category: 'Potencia Industrial' },
+          { name: 'Cable comando flexible 1.0 mm² + terminales', unit: 'm', factor: 6, category: 'Conductores' }
+        ]
+      },
+      {
+        match: /puesta a tierra|jabalina/i,
+        components: [
+          { name: 'Jabalina de acero-cobre (Copperweld) 5/8" x 2.40 m', unit: 'un.', factor: 1, category: 'Puesta a Tierra' },
+          { name: 'Tomacable / grampa de bronce para jabalina', unit: 'un.', factor: 1, category: 'Puesta a Tierra' },
+          { name: 'Caja / cámara de inspección PVC para puesta a tierra', unit: 'un.', factor: 1, category: 'Puesta a Tierra' },
+          { name: 'Cable unipolar verde/amarillo 10 mm² descarga a tierra', unit: 'm', factor: 8, category: 'Conductores' }
+        ]
+      },
+      {
+        match: /interruptor t[aá]ctil inteligente/i,
+        components: [
+          { name: 'Interruptor táctil inteligente WiFi/Zigbee vidrio templado', unit: 'un.', factor: 1, category: 'Domótica' },
+          { name: 'Cable unipolar 1.5 mm² para bajada de Neutro a caja', unit: 'm', factor: 4, category: 'Conductores' }
+        ]
+      }
+    ];
+
+    function generateMaterialsBreakdown(items = quoteState.items) {
+      const consolidated = new Map();
+
+      const addOrSum = (name, unit, qty, category) => {
+        const key = `${name.trim().toLowerCase()}|${unit.trim().toLowerCase()}`;
+        if (consolidated.has(key)) {
+          const existing = consolidated.get(key);
+          existing.qty = Math.round((existing.qty + qty) * 100) / 100;
+        } else {
+          consolidated.set(key, {
+            id: 'mat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: name.trim(),
+            unit: unit.trim() || 'un.',
+            qty: Math.round(qty * 100) / 100,
+            category: category || 'General',
+            inStock: false
+          });
+        }
+      };
+
+      (items || []).forEach((item) => {
+        const qty = Number(item.qty) || 0;
+        const desc = (item.description || '').trim();
+        const cat = (item.category || '').trim();
+        if (!desc || qty <= 0) return;
+
+        // Omitir líneas que sean exclusivamente mano de obra / relevamiento / programación
+        if (cat === 'Mano de Obra' || /^mano de obra|^servicio t[eé]cnico|^relevamiento|^programaci[oó]n de escenas/i.test(desc)) {
+          return;
+        }
+
+        // Buscar si coincide con una receta compuesta
+        const recipe = MATERIAL_RECIPES.find(r => r.match.test(desc));
+        if (recipe) {
+          recipe.components.forEach((comp) => {
+            let calcQty = qty * comp.factor;
+            if (comp.ceil) calcQty = Math.ceil(calcQty);
+            addOrSum(comp.name, comp.unit, calcQty, comp.category);
+          });
+        } else {
+          // Material directo: limpiar verbos de instalación para que quede el insumo limpio
+          const cleanMaterialName = desc
+            .replace(/^(tendido de|provisi[oó]n y tendido de|instalaci[oó]n de|montaje de)\s+/i, '')
+            .replace(/^\w/, c => c.toUpperCase());
+          addOrSum(cleanMaterialName, item.unit || 'un.', qty, cat || 'Materiales Eléctricos');
+        }
+      });
+
+      return Array.from(consolidated.values());
+    }
+
+    function openMaterialsModal() {
+      // Si el presupuesto actual aún no tiene una lista guardada o está vacía, generarla automáticamente
+      if (!Array.isArray(quoteState.materialsList) || quoteState.materialsList.length === 0) {
+        quoteState.materialsList = generateMaterialsBreakdown(quoteState.items);
+        persistCurrentQuote();
+      }
+      document.getElementById('mat-modal-quote-num').textContent = `N° ${quoteState.number || '0001'}`;
+      renderMaterialsList();
+      document.getElementById('materials-modal').classList.remove('hidden');
+    }
+
+    function openSavedQuoteMaterials(id) {
+      const list = getSavedQuotes();
+      const found = list.find(q => q.id === id);
+      if (!found) return;
+      quoteState = JSON.parse(JSON.stringify(found));
+      persistCurrentQuote();
+      populateFormFromState();
+      renderItemsEditor();
+      recalculateAndRenderPreview();
+      closeModal('saved-modal');
+      openMaterialsModal();
+    }
+
+    function regenerateMaterialsFromQuote() {
+      quoteState.materialsList = generateMaterialsBreakdown(quoteState.items);
+      persistCurrentQuote();
+      saveCurrentQuote(false);
+      renderMaterialsList();
+      showToast('Lista de materiales recalculada según los ítems del presupuesto', 'success');
+    }
+
+    function renderMaterialsList() {
+      const container = document.getElementById('materials-list-container');
+      const hideStocked = document.getElementById('mat-hide-stocked')?.checked;
+      const list = quoteState.materialsList || [];
+
+      const visibleItems = list
+        .map((m, idx) => ({ ...m, origIdx: idx }))
+        .filter(m => !hideStocked || !m.inStock);
+
+      const toOrderCount = list.filter(m => !m.inStock && (Number(m.qty) || 0) > 0).length;
+      document.getElementById('mat-total-count').textContent = toOrderCount;
+
+      if (!visibleItems.length) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+            <p class="text-sm font-semibold text-brand-navy">No hay insumos pendientes en esta vista</p>
+            <p class="text-xs text-brand-slate mt-1">Pulsa <strong>Recalcular desde Presupuesto</strong> o <strong>+ Agregar Insumo Extra</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visibleItems.map((m) => {
+        const rowStyle = m.inStock
+          ? 'bg-slate-100/80 border-slate-200 opacity-60'
+          : 'bg-white border-slate-200 hover:border-brand-electric';
+
+        return `
+          <div class="border ${rowStyle} rounded-xl p-2.5 sm:p-3 flex flex-wrap sm:flex-nowrap items-center gap-2.5 transition">
+            <!-- Checkbox "En Stock / Ya tengo" -->
+            <label class="flex items-center gap-1.5 cursor-pointer select-none flex-shrink-0" title="Marcar si ya tienes este material en stock">
+              <input type="checkbox" ${m.inStock ? 'checked' : ''} onchange="updateMaterialField(${m.origIdx}, 'inStock', this.checked)" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span class="text-[10px] font-bold uppercase tracking-wider ${m.inStock ? 'text-emerald-700' : 'text-slate-400'}">Stock</span>
+            </label>
+
+            <!-- Nombre del Material -->
+            <div class="flex-1 min-w-[200px]">
+              <input type="text" value="${escapeHtml(m.name)}" oninput="updateMaterialField(${m.origIdx}, 'name', this.value)" class="w-full text-xs sm:text-sm font-medium text-brand-navy bg-transparent border-b border-transparent focus:border-brand-electric focus:outline-none py-0.5 ${m.inStock ? 'line-through' : ''}" />
+              <span class="block text-[10px] text-brand-electric font-semibold">${escapeHtml(m.category || 'Materiales Eléctricos')}</span>
+            </div>
+
+            <!-- Cantidad -->
+            <div class="w-24 flex-shrink-0">
+              <label class="block text-[9px] font-semibold text-brand-slate">Cantidad</label>
+              <input type="number" value="${m.qty}" min="0" step="any" oninput="updateMaterialField(${m.origIdx}, 'qty', parseFloat(this.value) || 0)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs sm:text-sm font-bold text-brand-navy focus:outline-none focus:border-brand-electric" />
+            </div>
+
+            <!-- Unidad -->
+            <div class="w-20 flex-shrink-0">
+              <label class="block text-[9px] font-semibold text-brand-slate">Unidad</label>
+              <input type="text" value="${escapeHtml(m.unit)}" oninput="updateMaterialField(${m.origIdx}, 'unit', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-center text-brand-slate focus:outline-none focus:border-brand-electric" />
+            </div>
+
+            <!-- Eliminar -->
+            <button onclick="removeMaterialRow(${m.origIdx})" title="Quitar de la lista" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition flex-shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateMaterialField(idx, field, value) {
+      if (!quoteState.materialsList || !quoteState.materialsList[idx]) return;
+      quoteState.materialsList[idx][field] = value;
+      persistCurrentQuote();
+      saveCurrentQuote(false);
+      if (field === 'inStock' || field === 'qty') {
+        renderMaterialsList();
+      }
+    }
+
+    function addCustomMaterialRow() {
+      if (!Array.isArray(quoteState.materialsList)) quoteState.materialsList = [];
+      quoteState.materialsList.push({
+        id: 'mat-' + Date.now(),
+        name: '',
+        unit: 'un.',
+        qty: 1,
+        category: 'Insumos Adicionales',
+        inStock: false
+      });
+      persistCurrentQuote();
+      renderMaterialsList();
+    }
+
+    function removeMaterialRow(idx) {
+      if (!quoteState.materialsList) return;
+      quoteState.materialsList.splice(idx, 1);
+      persistCurrentQuote();
+      saveCurrentQuote(false);
+      renderMaterialsList();
+    }
+
+    function copyMaterialsForWhatsApp() {
+      const toOrder = (quoteState.materialsList || []).filter(m => !m.inStock && (Number(m.qty) || 0) > 0 && m.name.trim());
+      if (!toOrder.length) {
+        showToast('No hay materiales pendientes para copiar.', 'info');
+        return;
+      }
+
+      const num = String(quoteState.number || '0001').padStart(4, '0');
+      const client = (quoteState.clientName || 'Obra').trim();
+      let text = `*JAHEKÁ SOLUCIONES — LISTA DE MATERIALES*\n`;
+      text += `Ref. Presupuesto N° ${num} (${client})\n`;
+      text += `------------------------------------\n`;
+      toOrder.forEach((m, i) => {
+        text += `${i + 1}. ${m.name} — *${m.qty} ${m.unit}*\n`;
+      });
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      textarea.remove();
+
+      showToast('Lista de materiales copiada para pegar en WhatsApp', 'success');
+    }
+
+    async function downloadMaterialsPDF() {
+      const toOrder = (quoteState.materialsList || []).filter(m => !m.inStock && (Number(m.qty) || 0) > 0 && m.name.trim());
+      if (!toOrder.length) {
+        showToast('No hay materiales pendientes para exportar.', 'info');
+        return;
+      }
+
+      saveCurrentQuote(false);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const marginX = 14;
+      const contentWidth = pageWidth - marginX * 2;
+
+      const cNavy = [15, 23, 42];
+      const cElectric = [2, 132, 199];
+      const cCyan = [56, 189, 248];
+      const cSlate = [71, 85, 105];
+      const cSurface = [248, 250, 252];
+      const cBorder = [203, 213, 225];
+
+      // Encabezado oficial
+      const headerTop = 13;
+      drawJahekaLogoVector(doc, marginX, headerTop, 20);
+
+      const textStartX = marginX + 23;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(19);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.text('Jaheká', textStartX, headerTop + 7.5);
+
+      doc.setFontSize(12.5);
+      doc.setTextColor(cElectric[0], cElectric[1], cElectric[2]);
+      doc.text('Soluciones', textStartX, headerTop + 12.8);
+
+      doc.setFontSize(7.5);
+      doc.setTextColor(cSlate[0], cSlate[1], cSlate[2]);
+      doc.text(`RUC: ${companyInfo.ruc}  •  ${companyInfo.city}  •  Tel: ${companyInfo.phone}`, textStartX, headerTop + 18);
+
+      // Caja derecha: Orden de Materiales
+      const boxW = 58;
+      const boxH = 21;
+      const boxX = pageWidth - marginX - boxW;
+      doc.setFillColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.roundedRect(boxX, headerTop, boxW, boxH, 3, 3, 'F');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.2);
+      doc.setTextColor(cCyan[0], cCyan[1], cCyan[2]);
+      doc.text('LISTA DE MATERIALES', boxX + boxW - 4, headerTop + 5.5, { align: 'right' });
+
+      const numFormatted = String(quoteState.number || '0001').padStart(4, '0');
+      doc.setFontSize(12);
+      doc.setTextColor(255, 255, 255);
+      doc.text(`Ref. Presup. N° ${numFormatted}`, boxX + boxW - 4, headerTop + 11.8, { align: 'right' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.8);
+      doc.setTextColor(226, 232, 240);
+      doc.text(`Fecha: ${formatDateES(quoteState.date)}`, boxX + boxW - 4, headerTop + 17.2, { align: 'right' });
+
+      // Datos de Obra
+      const infoY = headerTop + 25;
+      doc.setFillColor(cSurface[0], cSurface[1], cSurface[2]);
+      doc.setDrawColor(cBorder[0], cBorder[1], cBorder[2]);
+      doc.roundedRect(marginX, infoY, contentWidth, 16, 2.5, 2.5, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(cNavy[0], cNavy[1], cNavy[2]);
+      doc.text(`Obra / Cliente: ${(quoteState.clientName || 'A confirmar').trim()}`, marginX + 4, infoY + 6);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(cSlate[0], cSlate[1], cSlate[2]);
+      doc.text(`Proyecto: ${(quoteState.projectTitle || 'Instalación Eléctrica').trim()}`, marginX + 4, infoY + 11.5);
+
+      // Tabla de Materiales (Sin precios, con casilla de verificación para recepción en obra)
+      const rows = toOrder.map((m, idx) => [
+        String(idx + 1),
+        m.name,
+        m.category || 'General',
+        String(m.qty),
+        m.unit,
+        '[   ]'
+      ]);
+
+      doc.autoTable({
+        startY: infoY + 20,
+        margin: { left: marginX, right: marginX, bottom: 20 },
+        head: [['#', 'INSUMO / MATERIAL ELÉCTRICO', 'RUBRO', 'CANTIDAD', 'UNID.', 'CONTROL']],
+        body: rows,
+        theme: 'grid',
+        styles: {
+          font: 'helvetica',
+          fontSize: 8.5,
+          textColor: cNavy,
+          lineColor: [226, 232, 240],
+          lineWidth: 0.25,
+          cellPadding: 2.6,
+          valign: 'middle'
+        },
+        headStyles: {
+          fillColor: cNavy,
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+          fontSize: 7.6
+        },
+        columnStyles: {
+          0: { cellWidth: 10, halign: 'center', textColor: cSlate },
+          1: { cellWidth: 'auto', halign: 'left', fontStyle: 'bold' },
+          2: { cellWidth: 34, halign: 'left', textColor: cSlate, fontSize: 7.5 },
+          3: { cellWidth: 20, halign: 'right', fontStyle: 'bold', textColor: cElectric },
+          4: { cellWidth: 16, halign: 'center', textColor: cSlate },
+          5: { cellWidth: 18, halign: 'center', textColor: cSlate }
+        }
+      });
+
+      // Pie de página
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.2);
+        doc.setTextColor(148, 163, 184);
+        doc.text(
+          `Jaheká Soluciones • Orden de Materiales para Obra • Tel: ${companyInfo.phone}`,
+          marginX,
+          pageHeight - 8.5
+        );
+        doc.text(`Pág. ${i} de ${pageCount}`, pageWidth - marginX, pageHeight - 8.5, { align: 'right' });
+      }
+
+      const cleanClient = (quoteState.clientName || 'Obra')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9\s_-]/g, '')
+        .trim()
+        .replace(/\s+/g, '_');
+      const matFilename = `Materiales_Presup_${numFormatted}_Jaheka_${cleanClient || 'Obra'}.pdf`;
+
+      if (linkedDirectoryHandle) {
+        const pdfBlob = doc.output('blob');
+        const fileHandle = await linkedDirectoryHandle.getFileHandle(matFilename, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(pdfBlob);
+        await writable.close();
+        showToast(`Lista guardada en "${linkedDirectoryHandle.name}": ${matFilename}`, 'success');
+      } else {
+        doc.save(matFilename);
+        showToast(`PDF de Lista de Materiales descargado: ${matFilename}`, 'success');
+      }
     }
 
     // Inicializar al cargar
